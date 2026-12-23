@@ -492,7 +492,9 @@ def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=T
         local_repo_folder = ensure_repo_folder(
             repo, clone_func=partial(git_wiki_clone, suppress_errors=suppress_errors)
         )
-        s = filt_iter(TextFiles(os.fspath(local_repo_folder)), filt=re.compile(r".*\.md$").search)
+        s = filt_iter(
+            TextFiles(os.fspath(local_repo_folder)), filt=re.compile(r".*\.md$").search
+        )
         return s
     except ResourceNotFound:
         if default is NotSet:
