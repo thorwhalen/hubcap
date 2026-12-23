@@ -241,3 +241,19 @@ def test_a_notebook_cell_that_holds_a_code_fence_stays_in_its_own():
     notebook = nbformat.writes(nbformat.v4.new_notebook(cells=[cell]))
     text = repo_slurp.notebook_to_markdown(notebook)
     assert text.count("````python\n") == 1 and text.count("````") == 4
+
+
+def test_a_mapping_of_the_callers_own_is_not_touched(tmp_path):
+    asked = []
+
+    def mapping_of(repo, *, kind):
+        return [("README.md", kind)]  # not even a mapping
+
+    text = repo_text_aggregate(
+        str(tmp_path),
+        kinds=("files", "wiki"),
+        github_repo_mapping=mapping_of,
+        text_from_mapping=lambda pairs: asked.append(pairs) or str(pairs),
+    )
+    assert asked == [[("README.md", "files")], [("README.md", "wiki")]]
+    assert "files" in text and "wiki" in text

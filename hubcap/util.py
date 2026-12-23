@@ -605,7 +605,8 @@ def branch_and_path_candidates(
 ) -> list[tuple[str | None, str | None]]:
     """The branches and paths that ``/tree/<branch>/<path>`` may mean, the shortest branch first.
 
-    At most one of the branches exists: git allows no ``feature/x`` beside a ``feature``.
+    At most one of the branches exists: git allows no branch ``feature/x`` beside a branch
+    ``feature``. (A tag of the shorter name may, and then it is the one that is read.)
 
     >>> branch_and_path_candidates('feature', 'x/docs')
     [('feature', 'x/docs'), ('feature/x', 'docs'), ('feature/x/docs', None)]
@@ -737,7 +738,7 @@ def _ensure_not_an_option(value: str, kind: str) -> str:
 
 
 # A repository that does not exist looks to git like a private one: it would ask for a user
-# name, in a terminal that maybe nobody watches.
+# name, in a terminal that maybe nobody watches. A caller who does sets the variable to 1.
 _NO_QUESTIONS = {"GIT_TERMINAL_PROMPT": "0"}
 
 
@@ -770,7 +771,8 @@ def git_clone(repo, clone_to_folder=None, branch=None):
     """Clone a GitHub repository, optionally specifying a branch.
 
     Links in the repository are written as text files, not as links. Git asks for no user
-    name or password: a private repository needs credentials that git has already.
+    name or password in the terminal, unless ``GIT_TERMINAL_PROMPT=1`` is set: a private
+    repository needs credentials that git has already.
 
     Args:
         repo: Repository URL or identifier
@@ -783,8 +785,15 @@ def git_clone(repo, clone_to_folder=None, branch=None):
     repo_url, clone_to_folder, branch = _prep_git_clone_args(
         repo, clone_to_folder, branch
     )
-    git(_clone_command(repo_url, clone_to_folder, branch), env=_NO_QUESTIONS)
+    git(_clone_command(repo_url, clone_to_folder, branch), env={**_NO_QUESTIONS, **os.environ})
     return clone_to_folder
+
+
+def remote_branches(repo) -> set[str]:
+    """The names of the branches and tags of a GitHub repository; none when git cannot tell."""
+    command = shlex.join(["ls-remote", "--heads", "--tags", "--", ensure_github_url(repo)])
+    refs = git(command, suppress_errors=True, env={**_NO_QUESTIONS, **os.environ})
+    return {line.split("/", 2)[2] for line in refs.splitlines() if line.count("/") > 1}
 
 
 def git_wiki_clone(repo, clone_to_folder=None, *, suppress_errors=False):
@@ -793,7 +802,7 @@ def git_wiki_clone(repo, clone_to_folder=None, *, suppress_errors=False):
         git(
             _clone_command(f"{repo_url}.wiki.git", clone_to_folder),
             suppress_errors=suppress_errors,
-            env=_NO_QUESTIONS,
+            env={**_NO_QUESTIONS, **os.environ},
         )
     except subprocess.CalledProcessError as e:
         if next(iter(e.args), None) == 128:

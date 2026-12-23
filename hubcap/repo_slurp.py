@@ -18,6 +18,7 @@ from hubcap.util import (
     git_clone,
     git_wiki_clone,
     is_within,
+    remote_branches,
     split_repo_reference,
 )
 from hubcap.base import (
@@ -297,7 +298,6 @@ def notebook_to_markdown(
 # github_repo_text_aggregate
 
 import tempfile
-import re
 from typing import Optional
 from functools import partial
 from subprocess import CalledProcessError
@@ -373,14 +373,17 @@ def ensure_repo_folder(
 
 def _clone_branch(clone_func, url, folder, branch, path) -> str | None:
     """Clone the branch that ``/tree/<branch>/<path>`` names; returns what is left of the path."""
-    first_error = None
-    for name, rest in branch_and_path_candidates(branch, path):
-        try:
-            clone_func(url, folder, branch=name)
-            return rest
-        except CalledProcessError as e:  # no such branch, maybe
-            first_error = first_error or e
-    raise first_error
+    try:
+        clone_func(url, folder, branch=branch)
+        return path
+    except CalledProcessError:  # no such branch, maybe: ask once which there are
+        longer = branch_and_path_candidates(branch, path)[1:]
+        there = remote_branches(url) if longer else ()
+        if branch in there or not (found := [c for c in longer if c[0] in there]):
+            raise
+    name, rest = found[0]
+    clone_func(url, folder, branch=name)
+    return rest
 
 
 def _decode_to_text_or_skip(obj, log_error_function=False):
@@ -568,6 +571,9 @@ def github_repo_mapping(
         raise ValueError(f"kind must be one of {get_args(CloneKinds)}, not {kind!r}")
 
 
+_dflt_repo_mapping = github_repo_mapping
+
+
 def repo_text_aggregate(
     repo,
     kinds: CloneKinds | Iterable[CloneKinds] = ("files", "wiki", "discussions"),
@@ -601,9 +607,16 @@ def repo_text_aggregate(
     listed = set()
     for kind in kinds:
         mapping = github_repo_mapping(repo, kind=kind)
-        if _is_local_folder(repo) and kind in ("files", "wiki"):
+        if (
+            github_repo_mapping is _dflt_repo_mapping
+            and _is_local_folder(repo)
+            and kind in ("files", "wiki")
+        ):
             # both read the same folder: a file is listed under the first kind that has it
-            mapping = {k: v for k, v in mapping.items() if k not in listed}
-            listed |= mapping.keys()
+            if listed:
+                mapping = filt_iter(mapping, filt=lambda k: k not in listed)
+            text += text_from_mapping(mapping)
+            listed.update(list(mapping))
+            continue
         text += text_from_mapping(mapping)
     return text
