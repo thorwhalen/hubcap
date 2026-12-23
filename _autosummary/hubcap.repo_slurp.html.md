@@ -10,10 +10,11 @@ Tools to slurp a repo’s information
 | `discussions_mapping`(repo[, ...])                                                                |                                                                                                |
 | [`ensure_repo_folder`](#hubcap.repo_slurp.ensure_repo_folder)(repo[, clone_func, ...])      | Returns a local repo folder.                                                                   |
 | [`github_repo_mapping`](#hubcap.repo_slurp.github_repo_mapping)(repo, \*[, kind, ...])       | Clone a git repository and make a mapping of the files in the repository.                      |
+| [`issues_mapping`](#hubcap.repo_slurp.issues_mapping)(repo[, issue_json_to_text])       | The open issues of a repository, each with its comments (pull requests left out).              |
 | `key_filtered_text_files`(folder, key_pattern)                                                    |                                                                                                |
 | [`kv_to_python_aware_markdown`](#hubcap.repo_slurp.kv_to_python_aware_markdown)(k, v)                | Puts .py content in a code block, and returns a markdown formatted string.                     |
 | [`notebook_to_markdown`](#hubcap.repo_slurp.notebook_to_markdown)(notebook, \*[, ...])        | Transforms a Jupyter notebook into a markdown string with control over cell processing.        |
-| `repo_files_mapping`(repo, \*[, kv_to_text, ...])                                                 |                                                                                                |
+| [`repo_files_mapping`](#hubcap.repo_slurp.repo_files_mapping)(repo, \*[, kv_to_text, ...])  | A mapping of the text of a repository's (by default `.py` and `.md`) files.                    |
 | [`repo_text_aggregate`](#hubcap.repo_slurp.repo_text_aggregate)(repo[, kinds, ...])          | Clone a git repository and aggregate all file contents into a string.                          |
 | [`text_from_mapping`](#hubcap.repo_slurp.text_from_mapping)(mapping[, kv_to_text])         | Creates a string from a given mapping with string keys and values using a formatting function. |
 | `wiki_mapping`(repo[, local_repo_folder, ...])                                                    |                                                                                                |
@@ -60,6 +61,9 @@ Returns a local repo folder.
 Either the input repo is already a local “git” folder (which we return as is),
 or a temporary folder to clone the repo into is returned.
 
+The repo can be `owner/repo` or a GitHub URL. A local folder of that name wins; so a
+relative path of two parts that does not exist is looked for on GitHub.
+
 If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., [https://github.com/user/repo/tree/branch/path](https://github.com/user/repo/tree/branch/path)), the function will:
 
@@ -85,9 +89,18 @@ Clone a git repository and make a mapping of the files in the repository.
 >>> repo_files = github_repo_mapping('thorwhalen/hubcap')
 ```
 
+### hubcap.repo_slurp.issues_mapping(repo, issue_json_to_text=<function \_discussion_json_to_text>)
+
+The open issues of a repository, each with its comments (pull requests left out).
+
 ### hubcap.repo_slurp.kv_to_python_aware_markdown(k, v)
 
 Puts .py content in a code block, and returns a markdown formatted string.
+
+```pycon
+>>> kv_to_python_aware_markdown("a.py", "x = 1")
+'## a.py\n\n```python\nx = 1\n```\n\n\n'
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -109,6 +122,13 @@ Transforms a Jupyter notebook into a markdown string with control over cell proc
 * **Return type:**
   [*str*](https://docs.python.org/3/builtins/stdtypes.html#str)
 
+### hubcap.repo_slurp.repo_files_mapping(repo, \*, kv_to_text=None, folder_to_mapping=functools.partial(<function key_filtered_text_files>, key_pattern='.\*\\\\.(py|md)$'), extra_key_filter=<function \_does_not_start_with_docsrc_or_setup>)
+
+A mapping of the text of a repository’s (by default `.py` and `.md`) files.
+
+The values are the files’ own text, which [`text_from_mapping()`](#hubcap.repo_slurp.text_from_mapping) formats when it
+joins them. Give a `kv_to_text` to have the mapping’s values formatted instead.
+
 ### hubcap.repo_slurp.repo_text_aggregate(repo, kinds=('files', 'wiki', 'discussions'), \*, github_repo_mapping=<function github_repo_mapping>, text_from_mapping=<function text_from_mapping>)
 
 > Clone a git repository and aggregate all file contents into a string.
@@ -117,7 +137,8 @@ Transforms a Jupyter notebook into a markdown string with control over cell proc
 > : repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
 >   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
 >   <br/>
->   > The kinds of content to aggregate. Defaults to (‘files’, ‘wiki’, ‘discussions’).
+>   > The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+>   > ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
 
 > Returns:
 > : str: A string with all file contents.

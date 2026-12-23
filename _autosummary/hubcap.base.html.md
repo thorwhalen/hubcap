@@ -30,9 +30,10 @@ Base objects
 
 ### Exceptions
 
-| [`RepositoryNotFound`](#hubcap.base.RepositoryNotFound)(status[, data, headers, ...])   | Raised when a repository is not found   |
-|-----------------------------------------------------------------------------------------------------|-----------------------------------------|
-| [`ResourceNotFound`](#hubcap.base.ResourceNotFound)                                   | Raised when a resource is not found     |
+| [`InvalidRepoReference`](#hubcap.base.InvalidRepoReference)                             | Raised when a text names neither a local folder nor a GitHub repository   |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`RepositoryNotFound`](#hubcap.base.RepositoryNotFound)(status[, data, headers, ...]) | Raised when a repository is not found                                     |
+| [`ResourceNotFound`](#hubcap.base.ResourceNotFound)                                 | Raised when a resource is not found                                       |
 
 ### *class* hubcap.base.BranchDir(repo, branch_name, path='', content_file_extractor=<function decoded_contents>)
 
@@ -63,6 +64,12 @@ HUBCAP_GITHUB_TOKEN or GITHUB_TOKEN.
 
 The iteration is defined to be the repositories of the account_name
 (could be organization name).
+
+### *exception* hubcap.base.InvalidRepoReference
+
+Bases: [`ResourceNotFound`](#hubcap.base.ResourceNotFound), [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+Raised when a text names neither a local folder nor a GitHub repository
 
 ### *class* hubcap.base.IssueComments(issue_obj)
 

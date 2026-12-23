@@ -35,6 +35,7 @@ hubcap.util
       is_within
       parse_github_url
       replace_relative_urls
+      split_repo_reference
       transform_github_url
    
    .. rubric:: Classes

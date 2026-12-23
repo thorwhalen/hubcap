@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="../../_static/documentation_options.js?v=b8ecee75"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -709,16 +709,21 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#  take care of caching what it clones (or in the case of discussions, downloads)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Literal</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">get_args</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">ensure_folder_to_clone_into</span><span class="p">,</span>
-    <span class="n">ensure_github_url</span><span class="p">,</span>
     <span class="n">git_clone</span><span class="p">,</span>
     <span class="n">git_wiki_clone</span><span class="p">,</span>
     <span class="n">is_within</span><span class="p">,</span>
+    <span class="n">split_repo_reference</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RepoReader</span><span class="p">,</span> <span class="n">ResourceNotFound</span><span class="p">,</span> <span class="n">NotSet</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">InvalidRepoReference</span><span class="p">,</span>
+    <span class="n">NotSet</span><span class="p">,</span>
+    <span class="n">RepoReader</span><span class="p">,</span>
+    <span class="n">ResourceNotFound</span><span class="p">,</span>
+<span class="p">)</span>
 
 
 <span class="c1"># -------------------------------------------------------------------------------------</span>
@@ -733,11 +738,15 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="kv_to_python_aware_markdown">
 <a class="viewcode-back" href="../../_autosummary/hubcap.repo_slurp.html#hubcap.repo_slurp.kv_to_python_aware_markdown">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">kv_to_python_aware_markdown</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Puts .py content in a code block, and returns a markdown formatted string."""</span>
+<span class="w">    </span><span class="sa">r</span><span class="sd">"""Puts .py content in a code block, and returns a markdown formatted string.</span>
+
+<span class="sd">    &gt;&gt;&gt; kv_to_python_aware_markdown("a.py", "x = 1")</span>
+<span class="sd">    '## a.py\n\n```python\nx = 1\n```\n\n\n'</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">k</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".py"</span><span class="p">):</span>
         <span class="c1"># if it's a python file, we'll put it in a code block</span>
         <span class="n">v</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"```python</span><span class="se">\n</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="se">\n</span><span class="s2">```</span><span class="se">\n</span><span class="s2">"</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"## </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">\\</span><span class="s2">n</span><span class="se">\\</span><span class="s2">n</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="se">\\</span><span class="s2">n</span><span class="se">\\</span><span class="s2">n"</span></div>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"## </span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">"</span></div>
 
 
 
@@ -1003,6 +1012,9 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Either the input repo is already a local "git" folder (which we return as is),</span>
 <span class="sd">    or a temporary folder to clone the repo into is returned.</span>
 
+<span class="sd">    The repo can be ``owner/repo`` or a GitHub URL. A local folder of that name wins; so a</span>
+<span class="sd">    relative path of two parts that does not exist is looked for on GitHub.</span>
+
 <span class="sd">    If the repo is a GitHub URL with a branch and/or path specification,</span>
 <span class="sd">    (e.g., https://github.com/user/repo/tree/branch/path), the function will:</span>
 <span class="sd">    - Clone the specified branch</span>
@@ -1010,45 +1022,38 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">repo</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">repo</span>
-    <span class="k">elif</span> <span class="s2">"github"</span> <span class="ow">in</span> <span class="n">repo</span><span class="p">:</span>  <span class="c1"># Check if it looks like a GitHub URL</span>
-        <span class="c1"># Parse the URL to extract branch and path information</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_github_url</span>
 
-        <span class="n">url_parts</span> <span class="o">=</span> <span class="n">parse_github_url</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
-        <span class="n">branch</span> <span class="o">=</span> <span class="n">url_parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"branch"</span><span class="p">)</span>
-        <span class="n">path</span> <span class="o">=</span> <span class="n">url_parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"path"</span><span class="p">)</span>
-        <span class="n">local_folder</span> <span class="o">=</span> <span class="n">ensure_folder_to_clone_into</span><span class="p">(</span><span class="n">local_folder</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">repo</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This is a file: </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">base_repo_url</span><span class="p">,</span> <span class="n">branch</span><span class="p">,</span> <span class="n">path</span> <span class="o">=</span> <span class="n">split_repo_reference</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InvalidRepoReference</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Neither a local folder nor a GitHub repository: </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+    <span class="n">local_folder</span> <span class="o">=</span> <span class="n">ensure_folder_to_clone_into</span><span class="p">(</span><span class="n">local_folder</span><span class="p">)</span>
 
-        <span class="k">try</span><span class="p">:</span>
-            <span class="c1"># Build the base repo URL for cloning</span>
-            <span class="n">base_repo_url</span> <span class="o">=</span> <span class="n">ensure_github_url</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">url_parts</span><span class="p">[</span><span class="s1">'username'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">url_parts</span><span class="p">[</span><span class="s1">'repository'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># Clone with branch if specified</span>
+        <span class="k">if</span> <span class="n">branch</span><span class="p">:</span>
+            <span class="n">clone_func</span><span class="p">(</span><span class="n">base_repo_url</span><span class="p">,</span> <span class="n">local_folder</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">branch</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">clone_func</span><span class="p">(</span><span class="n">base_repo_url</span><span class="p">,</span> <span class="n">local_folder</span><span class="p">)</span>
 
-            <span class="c1"># Clone with branch if specified</span>
-            <span class="k">if</span> <span class="n">branch</span><span class="p">:</span>
-                <span class="n">clone_func</span><span class="p">(</span><span class="n">base_repo_url</span><span class="p">,</span> <span class="n">local_folder</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="n">branch</span><span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">clone_func</span><span class="p">(</span><span class="n">base_repo_url</span><span class="p">,</span> <span class="n">local_folder</span><span class="p">)</span>
+        <span class="c1"># If a path was specified, return the subfolder</span>
+        <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
+            <span class="n">subfolder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local_folder</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">subfolder</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_within</span><span class="p">(</span><span class="n">subfolder</span><span class="p">,</span> <span class="n">local_folder</span><span class="p">):</span>
+                <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Path '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">' not found in cloned repository at </span><span class="si">{</span><span class="n">local_folder</span><span class="si">}</span><span class="s2">"</span>
+                <span class="p">)</span>
+            <span class="k">return</span> <span class="n">subfolder</span>
 
-            <span class="c1"># If a path was specified, return the subfolder</span>
-            <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
-                <span class="n">subfolder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local_folder</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">subfolder</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_within</span><span class="p">(</span>
-                    <span class="n">subfolder</span><span class="p">,</span> <span class="n">local_folder</span>
-                <span class="p">):</span>
-                    <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Path '</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2">' not found in cloned repository at </span><span class="si">{</span><span class="n">local_folder</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="p">)</span>
-                <span class="k">return</span> <span class="n">subfolder</span>
-
-            <span class="k">return</span> <span class="n">local_folder</span>
-        <span class="k">except</span> <span class="p">(</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Couldn't find a (or error cloning with </span><span class="si">{</span><span class="n">clone_func</span><span class="si">}</span><span class="s2">) a resource at </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Couldn't find a local git repo at </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">local_folder</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Couldn't find a (or error cloning with </span><span class="si">{</span><span class="n">clone_func</span><span class="si">}</span><span class="s2">) a resource at </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span></div>
 
 
 
@@ -1122,7 +1127,7 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># TODO: A lot of this mapping (discussions, wikie, repo_files) stuff is remeniscent of</span>
 <span class="c1">#       dol.store_aggregate. Maybe we should integrate that here.</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">discussions_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">discussion_json_to_text</span><span class="o">=</span><span class="n">_discussion_json_to_text</span><span class="p">):</span>
-    <span class="n">repo_url</span> <span class="o">=</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+    <span class="n">repo_url</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">split_repo_reference</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
     <span class="n">discussions</span> <span class="o">=</span> <span class="n">RepoReader</span><span class="p">(</span><span class="n">repo_url</span><span class="p">)[</span><span class="s2">"discussions"</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_gen</span><span class="p">():</span>
@@ -1132,8 +1137,40 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">_gen</span><span class="p">())</span>
 
 
+<div class="viewcode-block" id="issues_mapping">
+<a class="viewcode-back" href="../../_autosummary/hubcap.repo_slurp.html#hubcap.repo_slurp.issues_mapping">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">issues_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">issue_json_to_text</span><span class="o">=</span><span class="n">_discussion_json_to_text</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""The open issues of a repository, each with its comments (pull requests left out)."""</span>
+    <span class="n">repo_url</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">split_repo_reference</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+    <span class="n">issues</span> <span class="o">=</span> <span class="n">RepoReader</span><span class="p">(</span><span class="n">repo_url</span><span class="p">)[</span><span class="s2">"issues"</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_gen</span><span class="p">():</span>
+        <span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">issues</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="c1"># GitHub lists pull requests as issues. (Reading issue.pull_request would</span>
+            <span class="c1"># cost a request per issue: the list leaves it out where there is none.)</span>
+            <span class="k">if</span> <span class="n">issue</span><span class="o">.</span><span class="n">html_url</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"pull"</span><span class="p">:</span>  <span class="c1"># .../owner/repo/pull/12</span>
+                <span class="k">continue</span>
+            <span class="n">comments</span> <span class="o">=</span> <span class="n">issue</span><span class="o">.</span><span class="n">get_comments</span><span class="p">()</span> <span class="k">if</span> <span class="n">issue</span><span class="o">.</span><span class="n">comments</span> <span class="k">else</span> <span class="p">()</span>
+            <span class="n">d</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="s2">"body"</span><span class="p">:</span> <span class="n">issue</span><span class="o">.</span><span class="n">body</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">,</span>
+                <span class="s2">"comments"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"body"</span><span class="p">:</span> <span class="n">comment</span><span class="o">.</span><span class="n">body</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">}</span> <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">comments</span><span class="p">],</span>
+            <span class="p">}</span>
+            <span class="k">yield</span> <span class="sa">f</span><span class="s2">"Issue </span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">issue</span><span class="o">.</span><span class="n">title</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">issue_json_to_text</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span><span class="n">_gen</span><span class="p">())</span></div>
+
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">wiki_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">local_repo_folder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">NotSet</span><span class="p">,</span> <span class="n">suppress_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
     <span class="k">try</span><span class="p">:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">repo</span><span class="p">):</span>
+            <span class="c1"># the wiki is a repository of its own, without the branch or path of a URL</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="n">repo</span><span class="p">):</span>
+                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This is a file: </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="n">repo</span><span class="p">,</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">split_repo_reference</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="n">InvalidRepoReference</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not a GitHub repository: </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
         <span class="n">local_repo_folder</span> <span class="o">=</span> <span class="n">ensure_repo_folder</span><span class="p">(</span>
             <span class="n">repo</span><span class="p">,</span> <span class="n">clone_func</span><span class="o">=</span><span class="n">partial</span><span class="p">(</span><span class="n">git_wiki_clone</span><span class="p">,</span> <span class="n">suppress_errors</span><span class="o">=</span><span class="n">suppress_errors</span><span class="p">)</span>
         <span class="p">)</span>
@@ -1145,13 +1182,20 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">default</span>
 
 
+<div class="viewcode-block" id="repo_files_mapping">
+<a class="viewcode-back" href="../../_autosummary/hubcap.repo_slurp.html#hubcap.repo_slurp.repo_files_mapping">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">repo_files_mapping</span><span class="p">(</span>
     <span class="n">repo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
     <span class="o">*</span><span class="p">,</span>
-    <span class="n">kv_to_text</span><span class="p">:</span> <span class="n">KvToText</span> <span class="o">=</span> <span class="n">kv_to_python_aware_markdown</span><span class="p">,</span>
+    <span class="n">kv_to_text</span><span class="p">:</span> <span class="n">KvToText</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">folder_to_mapping</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="n">Mapping</span><span class="p">]</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">_filtered_py_and_md_files</span><span class="p">,</span>
     <span class="n">extra_key_filter</span><span class="o">=</span><span class="n">_does_not_start_with_docsrc_or_setup</span><span class="p">,</span>
 <span class="p">):</span>
+<span class="w">    </span><span class="sd">"""A mapping of the text of a repository's (by default ``.py`` and ``.md``) files.</span>
+
+<span class="sd">    The values are the files' own text, which :func:`text_from_mapping` formats when it</span>
+<span class="sd">    joins them. Give a ``kv_to_text`` to have the mapping's values formatted instead.</span>
+<span class="sd">    """</span>
     <span class="n">local_repo_folder</span> <span class="o">=</span> <span class="n">ensure_repo_folder</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
 
     <span class="c1"># If the folder_to_mapping is a string, use the key_filtered_text_files function</span>
@@ -1170,12 +1214,14 @@ window.runMermaid = runMermaid;</script>
             <span class="n">extra_key_filter</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">extra_key_filter</span><span class="p">)</span><span class="o">.</span><span class="n">search</span>
         <span class="n">mapping</span> <span class="o">=</span> <span class="n">filt_iter</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="n">filt</span><span class="o">=</span><span class="n">extra_key_filter</span><span class="p">)</span>
 
-    <span class="n">mapping</span> <span class="o">=</span> <span class="n">wrap_kvs</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="n">postget</span><span class="o">=</span><span class="n">kv_to_text</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">kv_to_text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">mapping</span> <span class="o">=</span> <span class="n">wrap_kvs</span><span class="p">(</span><span class="n">mapping</span><span class="p">,</span> <span class="n">postget</span><span class="o">=</span><span class="n">kv_to_text</span><span class="p">)</span>
 
-    <span class="k">return</span> <span class="n">mapping</span>
+    <span class="k">return</span> <span class="n">mapping</span></div>
 
 
-<span class="n">CloneKinds</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"files"</span><span class="p">,</span> <span class="s2">"wiki"</span><span class="p">,</span> <span class="s2">"discussions"</span><span class="p">]</span>
+
+<span class="n">CloneKinds</span> <span class="o">=</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"files"</span><span class="p">,</span> <span class="s2">"wiki"</span><span class="p">,</span> <span class="s2">"discussions"</span><span class="p">,</span> <span class="s2">"issues"</span><span class="p">]</span>
 
 
 <div class="viewcode-block" id="github_repo_mapping">
@@ -1200,16 +1246,16 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; repo_files = github_repo_mapping('thorwhalen/hubcap')  # doctest: +SKIP</span>
 
 <span class="sd">    """</span>
-    <span class="c1"># repo = ensure_github_url(repo)</span>
-
     <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"discussions"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">discussions_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"issues"</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">issues_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
     <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"wiki"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">wiki_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="p">{})</span>
     <span class="k">elif</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"files"</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">repo_files_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"kind must be 'files' or 'wiki', not </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"kind must be one of </span><span class="si">{</span><span class="n">get_args</span><span class="p">(</span><span class="n">CloneKinds</span><span class="p">)</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">kind</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span></div>
 
 
 
@@ -1228,7 +1274,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Args:</span>
 <span class="sd">        repo (str): The GitHub repository in the format 'owner/repo' or github url.</span>
 <span class="sd">        kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):</span>
-<span class="sd">            The kinds of content to aggregate. Defaults to ('files', 'wiki', 'discussions').</span>
+<span class="sd">            The kind or kinds of content to aggregate: 'files', 'wiki', 'discussions',</span>
+<span class="sd">            'issues' (the open ones). Defaults to ('files', 'wiki', 'discussions').</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        str: A string with all file contents.</span>
@@ -1240,6 +1287,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    A [dol](https://github.com/i2mint/dol) (i.e. dict-like) interface to github...</span>
 
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">kinds</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="n">kinds</span> <span class="o">=</span> <span class="p">(</span><span class="n">kinds</span><span class="p">,)</span>
     <span class="n">text</span> <span class="o">=</span> <span class="s2">""</span>
     <span class="k">for</span> <span class="n">kind</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
         <span class="n">mapping</span> <span class="o">=</span> <span class="n">github_repo_mapping</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">)</span>

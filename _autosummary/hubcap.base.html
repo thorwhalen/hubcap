@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="../_static/documentation_options.js?v=b8ecee75"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -451,10 +451,13 @@
 <p class="rubric">Exceptions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.base.RepositoryNotFound" title="hubcap.base.RepositoryNotFound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RepositoryNotFound</span></code></a>(status[, data, headers, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.base.InvalidRepoReference" title="hubcap.base.InvalidRepoReference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">InvalidRepoReference</span></code></a></p></td>
+<td><p>Raised when a text names neither a local folder nor a GitHub repository</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.base.RepositoryNotFound" title="hubcap.base.RepositoryNotFound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RepositoryNotFound</span></code></a>(status[, data, headers, ...])</p></td>
 <td><p>Raised when a repository is not found</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.base.ResourceNotFound" title="hubcap.base.ResourceNotFound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResourceNotFound</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.base.ResourceNotFound" title="hubcap.base.ResourceNotFound"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResourceNotFound</span></code></a></p></td>
 <td><p>Raised when a resource is not found</p></td>
 </tr>
 </tbody>
@@ -502,6 +505,13 @@ HUBCAP_GITHUB_TOKEN or GITHUB_TOKEN.</p>
 (could be organization name).</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="hubcap.base.InvalidRepoReference">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hubcap.base.</span></span><span class="sig-name descname"><span class="pre">InvalidRepoReference</span></span><a class="reference internal" href="../_modules/hubcap/base.html#InvalidRepoReference"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.base.InvalidRepoReference" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#hubcap.base.ResourceNotFound" title="hubcap.base.ResourceNotFound"><code class="xref py py-class docutils literal notranslate"><span class="pre">ResourceNotFound</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>Raised when a text names neither a local folder nor a GitHub repository</p>
 </dd></dl>
 
 <dl class="py class">
@@ -658,6 +668,7 @@ That is, iterating over a PaginatedListDol</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.GitHubDol"><code class="docutils literal notranslate"><span class="pre">GitHubDol</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.GitHubReader"><code class="docutils literal notranslate"><span class="pre">GitHubReader</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.GithubReader"><code class="docutils literal notranslate"><span class="pre">GithubReader</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.InvalidRepoReference"><code class="docutils literal notranslate"><span class="pre">InvalidRepoReference</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.IssueComments"><code class="docutils literal notranslate"><span class="pre">IssueComments</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.IssueCommentsBase"><code class="docutils literal notranslate"><span class="pre">IssueCommentsBase</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.base.IssueContents"><code class="docutils literal notranslate"><span class="pre">IssueContents</span></code></a></li>

@@ -1,4 +1,4 @@
-> built 2026-12-23 10:29 UTC from 6ed7ebb (master) · hubcap 0.1.36. Details: build_info.json
+> built 2026-12-23 11:14 UTC from 4eef365 (master) · hubcap 0.1.37. Details: build_info.json
 
 # index.html.md
 
@@ -408,12 +408,15 @@ Each artifact type has its own subdirectory:
 
 You can customize the cache location with the `HUBCAP_DATA_FOLDER` environment variable.
 
-## github_repo_text_aggregate
+## A repository as one markdown text
 
 ```python
->>> owner_repo_files = github_repo_text_aggregate('thorwhalen/hubcap')
->>> markdown_output = github_repo_text_aggregate(owner_repo_files)
+>>> from hubcap import repo_text_aggregate, github_repo_markdown_of
+>>> markdown = repo_text_aggregate('thorwhalen/hubcap')
+>>> markdown = github_repo_markdown_of.issues('thorwhalen/hubcap')
 ```
+
+`repo_text_aggregate` joins the Python and markdown files, the wiki and the discussions; `kinds=` chooses among `files`, `wiki`, `discussions` and `issues` (the open ones). `github_repo_markdown_of` has one function per kind. The repository is `owner/repo`, a GitHub URL (with a branch and a folder if you want: `github.com/owner/repo/tree/dev/docs`) or, with `kinds='files'`, a local folder.
 
 # Recipes
 
@@ -895,9 +898,10 @@ Base objects
 
 ### Exceptions
 
-| [`RepositoryNotFound`](_autosummary/hubcap.base.html.md#hubcap.base.RepositoryNotFound)(status[, data, headers, ...])   | Raised when a repository is not found   |
-|-----------------------------------------------------------------------------------------------------|-----------------------------------------|
-| [`ResourceNotFound`](_autosummary/hubcap.base.html.md#hubcap.base.ResourceNotFound)                                   | Raised when a resource is not found     |
+| [`InvalidRepoReference`](_autosummary/hubcap.base.html.md#hubcap.base.InvalidRepoReference)                             | Raised when a text names neither a local folder nor a GitHub repository   |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| [`RepositoryNotFound`](_autosummary/hubcap.base.html.md#hubcap.base.RepositoryNotFound)(status[, data, headers, ...]) | Raised when a repository is not found                                     |
+| [`ResourceNotFound`](_autosummary/hubcap.base.html.md#hubcap.base.ResourceNotFound)                                 | Raised when a resource is not found                                       |
 
 ### *class* hubcap.base.BranchDir(repo, branch_name, path='', content_file_extractor=<function decoded_contents>)
 
@@ -928,6 +932,12 @@ HUBCAP_GITHUB_TOKEN or GITHUB_TOKEN.
 
 The iteration is defined to be the repositories of the account_name
 (could be organization name).
+
+### *exception* hubcap.base.InvalidRepoReference
+
+Bases: [`ResourceNotFound`](_autosummary/hubcap.base.html.md#hubcap.base.ResourceNotFound), [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+Raised when a text names neither a local folder nor a GitHub repository
 
 ### *class* hubcap.base.IssueComments(issue_obj)
 
@@ -1356,10 +1366,11 @@ Tools to slurp a repo’s information
 | `discussions_mapping`(repo[, ...])                                                                |                                                                                                |
 | [`ensure_repo_folder`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.ensure_repo_folder)(repo[, clone_func, ...])      | Returns a local repo folder.                                                                   |
 | [`github_repo_mapping`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.github_repo_mapping)(repo, \*[, kind, ...])       | Clone a git repository and make a mapping of the files in the repository.                      |
+| [`issues_mapping`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.issues_mapping)(repo[, issue_json_to_text])       | The open issues of a repository, each with its comments (pull requests left out).              |
 | `key_filtered_text_files`(folder, key_pattern)                                                    |                                                                                                |
 | [`kv_to_python_aware_markdown`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.kv_to_python_aware_markdown)(k, v)                | Puts .py content in a code block, and returns a markdown formatted string.                     |
 | [`notebook_to_markdown`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.notebook_to_markdown)(notebook, \*[, ...])        | Transforms a Jupyter notebook into a markdown string with control over cell processing.        |
-| `repo_files_mapping`(repo, \*[, kv_to_text, ...])                                                 |                                                                                                |
+| [`repo_files_mapping`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.repo_files_mapping)(repo, \*[, kv_to_text, ...])  | A mapping of the text of a repository's (by default `.py` and `.md`) files.                    |
 | [`repo_text_aggregate`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.repo_text_aggregate)(repo[, kinds, ...])          | Clone a git repository and aggregate all file contents into a string.                          |
 | [`text_from_mapping`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.text_from_mapping)(mapping[, kv_to_text])         | Creates a string from a given mapping with string keys and values using a formatting function. |
 | `wiki_mapping`(repo[, local_repo_folder, ...])                                                    |                                                                                                |
@@ -1406,6 +1417,9 @@ Returns a local repo folder.
 Either the input repo is already a local “git” folder (which we return as is),
 or a temporary folder to clone the repo into is returned.
 
+The repo can be `owner/repo` or a GitHub URL. A local folder of that name wins; so a
+relative path of two parts that does not exist is looked for on GitHub.
+
 If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., [https://github.com/user/repo/tree/branch/path](https://github.com/user/repo/tree/branch/path)), the function will:
 
@@ -1431,9 +1445,18 @@ Clone a git repository and make a mapping of the files in the repository.
 >>> repo_files = github_repo_mapping('thorwhalen/hubcap')
 ```
 
+### hubcap.repo_slurp.issues_mapping(repo, issue_json_to_text=<function \_discussion_json_to_text>)
+
+The open issues of a repository, each with its comments (pull requests left out).
+
 ### hubcap.repo_slurp.kv_to_python_aware_markdown(k, v)
 
 Puts .py content in a code block, and returns a markdown formatted string.
+
+```pycon
+>>> kv_to_python_aware_markdown("a.py", "x = 1")
+'## a.py\n\n```python\nx = 1\n```\n\n\n'
+```
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -1455,6 +1478,13 @@ Transforms a Jupyter notebook into a markdown string with control over cell proc
 * **Return type:**
   [*str*](https://docs.python.org/3/builtins/stdtypes.html#str)
 
+### hubcap.repo_slurp.repo_files_mapping(repo, \*, kv_to_text=None, folder_to_mapping=functools.partial(<function key_filtered_text_files>, key_pattern='.\*\\\\.(py|md)$'), extra_key_filter=<function \_does_not_start_with_docsrc_or_setup>)
+
+A mapping of the text of a repository’s (by default `.py` and `.md`) files.
+
+The values are the files’ own text, which [`text_from_mapping()`](_autosummary/hubcap.repo_slurp.html.md#hubcap.repo_slurp.text_from_mapping) formats when it
+joins them. Give a `kv_to_text` to have the mapping’s values formatted instead.
+
 ### hubcap.repo_slurp.repo_text_aggregate(repo, kinds=('files', 'wiki', 'discussions'), \*, github_repo_mapping=<function github_repo_mapping>, text_from_mapping=<function text_from_mapping>)
 
 > Clone a git repository and aggregate all file contents into a string.
@@ -1463,7 +1493,8 @@ Transforms a Jupyter notebook into a markdown string with control over cell proc
 > : repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
 >   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
 >   <br/>
->   > The kinds of content to aggregate. Defaults to (‘files’, ‘wiki’, ‘discussions’).
+>   > The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+>   > ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
 
 > Returns:
 > : str: A string with all file contents.
@@ -1920,6 +1951,7 @@ Utils for hubcap.
 | [`is_within`](_autosummary/hubcap.util.html.md#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                  |
 | [`parse_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                      |
 | [`replace_relative_urls`](_autosummary/hubcap.util.html.md#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url. |
+| [`split_repo_reference`](_autosummary/hubcap.util.html.md#hubcap.util.split_repo_reference)(repo)                        | The repository's URL, and the branch and path that the reference names (or None).    |
 | [`transform_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.              |
 
 ### Classes
@@ -2453,6 +2485,29 @@ See [issue]()
 <img src="http://mysite.com/docs/path/to/image" width="320">
 ```
 
+### hubcap.util.split_repo_reference(repo)
+
+The repository’s URL, and the branch and path that the reference names (or None).
+
+```pycon
+>>> split_repo_reference('thorwhalen/hubcap')
+('https://github.com/thorwhalen/hubcap', None, None)
+>>> split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')
+('https://github.com/thorwhalen/hubcap', 'dev', 'docs')
+```
+
+An absolute path is not a repository, though it may have two parts:
+
+```pycon
+>>> split_repo_reference('/home/me')
+Traceback (most recent call last):
+  ...
+ValueError: Not a reference to a GitHub repository: '/home/me'
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
+
 ### hubcap.util.transform_github_url(url, target_url_type='raw_file', \*\*extras)
 
 Transforms a GitHub URL to another type, updating components as needed.
@@ -2495,18 +2550,16 @@ Transforms a GitHub URL to another type, updating components as needed.
 
 # About this build
 
-This documentation was built on **2026-12-23 10:29 UTC** from commit 6ed7ebb on branch master, for **hubcap 0.1.36** (from pyproject.toml).
+This documentation was built on **2026-12-23 11:14 UTC** from commit 4eef365 on branch master, for **hubcap 0.1.37** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.36) is behind the latest release on PyPI (0.1.37): `pip install hubcap` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6ed7ebb54eeaf841b635d7348ac246a73771730c |
+| Commit              | 4eef365818f43d5c063e3716626109550039e1ef |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2517,9 +2570,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51309229908                                                                   |
+| Run          | 51317923761                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 6ed7ebb54eeaf841b635d7348ac246a73771730c (in the history of the built commit) |
+| Event commit | 4eef365818f43d5c063e3716626109550039e1ef (in the history of the built commit) |
 
 ## Tools
 
@@ -2544,13 +2597,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.37, newer than the documented version (0.1.36).
+Latest release: 0.1.37, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 6ed7ebb54eeaf841b635d7348ac246a73771730c
+git checkout 4eef365818f43d5c063e3716626109550039e1ef
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

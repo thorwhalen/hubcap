@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="../../_static/documentation_options.js?v=b8ecee75"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1286,6 +1286,40 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="n">user_repo_str</span> <span class="o">=</span> <span class="n">ensure_full_name</span><span class="p">(</span><span class="n">user_repo_str</span><span class="p">)</span>
     <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">prefix</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">user_repo_str</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+
+
+
+<div class="viewcode-block" id="split_repo_reference">
+<a class="viewcode-back" href="../../_autosummary/hubcap.util.html#hubcap.util.split_repo_reference">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">split_repo_reference</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="n">RepoSpec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The repository's URL, and the branch and path that the reference names (or None).</span>
+
+<span class="sd">    &gt;&gt;&gt; split_repo_reference('thorwhalen/hubcap')</span>
+<span class="sd">    ('https://github.com/thorwhalen/hubcap', None, None)</span>
+<span class="sd">    &gt;&gt;&gt; split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')</span>
+<span class="sd">    ('https://github.com/thorwhalen/hubcap', 'dev', 'docs')</span>
+
+<span class="sd">    An absolute path is not a repository, though it may have two parts:</span>
+
+<span class="sd">    &gt;&gt;&gt; split_repo_reference('/home/me')</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">      ...</span>
+<span class="sd">    ValueError: Not a reference to a GitHub repository: '/home/me'</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">Repository</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">repo</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="n">reference</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="n">prefix</span> <span class="o">=</span> <span class="n">_github_prefix_p</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">reference</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prefix</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not a reference to a GitHub repository: </span><span class="si">{</span><span class="n">repo</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># there is more than the repository</span>
+        <span class="k">if</span> <span class="n">prefix</span><span class="p">:</span>
+            <span class="n">reference</span> <span class="o">=</span> <span class="s2">"https://github.com/"</span> <span class="o">+</span> <span class="n">reference</span><span class="p">[</span><span class="n">prefix</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="n">parse_github_url</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
+        <span class="n">full_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parts</span><span class="p">[</span><span class="s1">'username'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">parts</span><span class="p">[</span><span class="s1">'repository'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">return</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">full_name</span><span class="p">),</span> <span class="n">parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"branch"</span><span class="p">),</span> <span class="n">parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"path"</span><span class="p">)</span></div>
 
 
 

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="../_static/documentation_options.js?v=b8ecee75"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -400,25 +400,28 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.repo_slurp.github_repo_mapping" title="hubcap.repo_slurp.github_repo_mapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_repo_mapping</span></code></a>(repo, *[, kind, ...])</p></td>
 <td><p>Clone a git repository and make a mapping of the files in the repository.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_filtered_text_files</span></code>(folder, key_pattern)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.issues_mapping" title="hubcap.repo_slurp.issues_mapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">issues_mapping</span></code></a>(repo[, issue_json_to_text])</p></td>
+<td><p>The open issues of a repository, each with its comments (pull requests left out).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">key_filtered_text_files</span></code>(folder, key_pattern)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.repo_slurp.kv_to_python_aware_markdown" title="hubcap.repo_slurp.kv_to_python_aware_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kv_to_python_aware_markdown</span></code></a>(k, v)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.kv_to_python_aware_markdown" title="hubcap.repo_slurp.kv_to_python_aware_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">kv_to_python_aware_markdown</span></code></a>(k, v)</p></td>
 <td><p>Puts .py content in a code block, and returns a markdown formatted string.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.notebook_to_markdown" title="hubcap.repo_slurp.notebook_to_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">notebook_to_markdown</span></code></a>(notebook, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.repo_slurp.notebook_to_markdown" title="hubcap.repo_slurp.notebook_to_markdown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">notebook_to_markdown</span></code></a>(notebook, *[, ...])</p></td>
 <td><p>Transforms a Jupyter notebook into a markdown string with control over cell processing.</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_files_mapping</span></code>(repo, *[, kv_to_text, ...])</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.repo_files_mapping" title="hubcap.repo_slurp.repo_files_mapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_files_mapping</span></code></a>(repo, *[, kv_to_text, ...])</p></td>
+<td><p>A mapping of the text of a repository's (by default <code class="docutils literal notranslate"><span class="pre">.py</span></code> and <code class="docutils literal notranslate"><span class="pre">.md</span></code>) files.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.repo_text_aggregate" title="hubcap.repo_slurp.repo_text_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_text_aggregate</span></code></a>(repo[, kinds, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.repo_slurp.repo_text_aggregate" title="hubcap.repo_slurp.repo_text_aggregate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">repo_text_aggregate</span></code></a>(repo[, kinds, ...])</p></td>
 <td><p>Clone a git repository and aggregate all file contents into a string.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.repo_slurp.text_from_mapping" title="hubcap.repo_slurp.text_from_mapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_from_mapping</span></code></a>(mapping[, kv_to_text])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.repo_slurp.text_from_mapping" title="hubcap.repo_slurp.text_from_mapping"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text_from_mapping</span></code></a>(mapping[, kv_to_text])</p></td>
 <td><p>Creates a string from a given mapping with string keys and values using a formatting function.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wiki_mapping</span></code>(repo[, local_repo_folder, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">wiki_mapping</span></code>(repo[, local_repo_folder, ...])</p></td>
 <td><p></p></td>
 </tr>
 </tbody>
@@ -465,6 +468,8 @@
 <dd><p>Returns a local repo folder.
 Either the input repo is already a local “git” folder (which we return as is),
 or a temporary folder to clone the repo into is returned.</p>
+<p>The repo can be <code class="docutils literal notranslate"><span class="pre">owner/repo</span></code> or a GitHub URL. A local folder of that name wins; so a
+relative path of two parts that does not exist is looked for on GitHub.</p>
 <p>If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., <a class="github reference external" href="https://github.com/user/repo/tree/branch/path">user/repo</a>), the function will:</p>
 <ul class="simple">
@@ -502,9 +507,19 @@ or a temporary folder to clone the repo into is returned.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hubcap.repo_slurp.issues_mapping">
+<span class="sig-prename descclassname"><span class="pre">hubcap.repo_slurp.</span></span><span class="sig-name descname"><span class="pre">issues_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">issue_json_to_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_discussion_json_to_text&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/repo_slurp.html#issues_mapping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.repo_slurp.issues_mapping" title="Link to this definition">#</a></dt>
+<dd><p>The open issues of a repository, each with its comments (pull requests left out).</p>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hubcap.repo_slurp.kv_to_python_aware_markdown">
 <span class="sig-prename descclassname"><span class="pre">hubcap.repo_slurp.</span></span><span class="sig-name descname"><span class="pre">kv_to_python_aware_markdown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">k</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">v</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/repo_slurp.html#kv_to_python_aware_markdown"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.repo_slurp.kv_to_python_aware_markdown" title="Link to this definition">#</a></dt>
 <dd><p>Puts .py content in a code block, and returns a markdown formatted string.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">kv_to_python_aware_markdown</span><span class="p">(</span><span class="s2">"a.py"</span><span class="p">,</span> <span class="s2">"x = 1"</span><span class="p">)</span>
+<span class="go">'## a.py\n\n```python\nx = 1\n```\n\n\n'</span>
+</pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -538,6 +553,16 @@ Default is True.</p></li>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hubcap.repo_slurp.repo_files_mapping">
+<span class="sig-prename descclassname"><span class="pre">hubcap.repo_slurp.</span></span><span class="sig-name descname"><span class="pre">repo_files_mapping</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kv_to_text</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder_to_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">functools.partial(&lt;function</span> <span class="pre">key_filtered_text_files&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'.*\\.(py|md)$')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_key_filter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_does_not_start_with_docsrc_or_setup&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/repo_slurp.html#repo_files_mapping"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.repo_slurp.repo_files_mapping" title="Link to this definition">#</a></dt>
+<dd><p>A mapping of the text of a repository’s (by default <code class="docutils literal notranslate"><span class="pre">.py</span></code> and <code class="docutils literal notranslate"><span class="pre">.md</span></code>) files.</p>
+<p>The values are the files’ own text, which <a class="reference internal" href="#hubcap.repo_slurp.text_from_mapping" title="hubcap.repo_slurp.text_from_mapping"><code class="xref py py-func docutils literal notranslate"><span class="pre">text_from_mapping()</span></code></a> formats when it
+joins them. Give a <code class="docutils literal notranslate"><span class="pre">kv_to_text</span></code> to have the mapping’s values formatted instead.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hubcap.repo_slurp.repo_text_aggregate">
 <span class="sig-prename descclassname"><span class="pre">hubcap.repo_slurp.</span></span><span class="sig-name descname"><span class="pre">repo_text_aggregate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('files'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'wiki'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'discussions')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">github_repo_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">github_repo_mapping&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_from_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">text_from_mapping&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/repo_slurp.html#repo_text_aggregate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.repo_slurp.repo_text_aggregate" title="Link to this definition">#</a></dt>
 <dd><blockquote>
@@ -546,7 +571,8 @@ Default is True.</p></li>
 <dt>Args:</dt><dd><p>repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
 kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):</p>
 <blockquote>
-<div><p>The kinds of content to aggregate. Defaults to (‘files’, ‘wiki’, ‘discussions’).</p>
+<div><p>The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).</p>
 </div></blockquote>
 </dd>
 <dt>Returns:</dt><dd><p>str: A string with all file contents.</p>
@@ -661,8 +687,10 @@ kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.all_decodable_text_folder_to_mapping"><code class="docutils literal notranslate"><span class="pre">all_decodable_text_folder_to_mapping()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.ensure_repo_folder"><code class="docutils literal notranslate"><span class="pre">ensure_repo_folder()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.github_repo_mapping"><code class="docutils literal notranslate"><span class="pre">github_repo_mapping()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.issues_mapping"><code class="docutils literal notranslate"><span class="pre">issues_mapping()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.kv_to_python_aware_markdown"><code class="docutils literal notranslate"><span class="pre">kv_to_python_aware_markdown()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.notebook_to_markdown"><code class="docutils literal notranslate"><span class="pre">notebook_to_markdown()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.repo_files_mapping"><code class="docutils literal notranslate"><span class="pre">repo_files_mapping()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.repo_text_aggregate"><code class="docutils literal notranslate"><span class="pre">repo_text_aggregate()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.repo_slurp.text_from_mapping"><code class="docutils literal notranslate"><span class="pre">text_from_mapping()</span></code></a></li>
 </ul>

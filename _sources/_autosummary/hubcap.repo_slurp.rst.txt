@@ -13,6 +13,7 @@ hubcap.repo\_slurp
       discussions_mapping
       ensure_repo_folder
       github_repo_mapping
+      issues_mapping
       key_filtered_text_files
       kv_to_python_aware_markdown
       notebook_to_markdown

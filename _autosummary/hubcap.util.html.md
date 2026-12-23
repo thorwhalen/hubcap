@@ -32,6 +32,7 @@ Utils for hubcap.
 | [`is_within`](#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                  |
 | [`parse_github_url`](#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                      |
 | [`replace_relative_urls`](#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url. |
+| [`split_repo_reference`](#hubcap.util.split_repo_reference)(repo)                        | The repository's URL, and the branch and path that the reference names (or None).    |
 | [`transform_github_url`](#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.              |
 
 ### Classes
@@ -564,6 +565,29 @@ See [issue]()
 [Absolute Link](http://example.com)
 <img src="http://mysite.com/docs/path/to/image" width="320">
 ```
+
+### hubcap.util.split_repo_reference(repo)
+
+The repository’s URL, and the branch and path that the reference names (or None).
+
+```pycon
+>>> split_repo_reference('thorwhalen/hubcap')
+('https://github.com/thorwhalen/hubcap', None, None)
+>>> split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')
+('https://github.com/thorwhalen/hubcap', 'dev', 'docs')
+```
+
+An absolute path is not a repository, though it may have two parts:
+
+```pycon
+>>> split_repo_reference('/home/me')
+Traceback (most recent call last):
+  ...
+ValueError: Not a reference to a GitHub repository: '/home/me'
+```
+
+* **Return type:**
+  [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 ### hubcap.util.transform_github_url(url, target_url_type='raw_file', \*\*extras)
 

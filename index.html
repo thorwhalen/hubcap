@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="_static/documentation_options.js?v=b8ecee75"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -716,12 +716,14 @@ repositories are also mappings, that return mappings of branches, and so on.</p>
 <p>You can customize the cache location with the <code class="docutils literal notranslate"><span class="pre">HUBCAP_DATA_FOLDER</span></code> environment variable.</p>
 </section>
 </section>
-<section id="github-repo-text-aggregate">
-<span id="github_repo_text_aggregate"></span><h2>github_repo_text_aggregate<a class="headerlink" href="#github-repo-text-aggregate" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">owner_repo_files</span> <span class="o">=</span> <span class="n">github_repo_text_aggregate</span><span class="p">(</span><span class="s1">'thorwhalen/hubcap'</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">markdown_output</span> <span class="o">=</span> <span class="n">github_repo_text_aggregate</span><span class="p">(</span><span class="n">owner_repo_files</span><span class="p">)</span>
+<section id="a-repository-as-one-markdown-text">
+<h2>A repository as one markdown text<a class="headerlink" href="#a-repository-as-one-markdown-text" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">hubcap</span><span class="w"> </span><span class="kn">import</span> <span class="n">repo_text_aggregate</span><span class="p">,</span> <span class="n">github_repo_markdown_of</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">markdown</span> <span class="o">=</span> <span class="n">repo_text_aggregate</span><span class="p">(</span><span class="s1">'thorwhalen/hubcap'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">markdown</span> <span class="o">=</span> <span class="n">github_repo_markdown_of</span><span class="o">.</span><span class="n">issues</span><span class="p">(</span><span class="s1">'thorwhalen/hubcap'</span><span class="p">)</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">repo_text_aggregate</span></code> joins the Python and markdown files, the wiki and the discussions; <code class="docutils literal notranslate"><span class="pre">kinds=</span></code> chooses among <code class="docutils literal notranslate"><span class="pre">files</span></code>, <code class="docutils literal notranslate"><span class="pre">wiki</span></code>, <code class="docutils literal notranslate"><span class="pre">discussions</span></code> and <code class="docutils literal notranslate"><span class="pre">issues</span></code> (the open ones). <code class="docutils literal notranslate"><span class="pre">github_repo_markdown_of</span></code> has one function per kind. The repository is <code class="docutils literal notranslate"><span class="pre">owner/repo</span></code>, a GitHub URL (with a branch and a folder if you want: <code class="docutils literal notranslate"><span class="pre">github.com/owner/repo/tree/dev/docs</span></code>) or, with <code class="docutils literal notranslate"><span class="pre">kinds='files'</span></code>, a local folder.</p>
 </section>
 </section>
 <section id="recipes">
@@ -781,7 +783,7 @@ distribution, the LGPL relinking obligations are yours to honour.</p>
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 10:29 UTC from <a href="https://github.com/thorwhalen/hubcap/commit/6ed7ebb54eeaf841b635d7348ac246a73771730c">6ed7ebb</a> (master) · hubcap 0.1.36 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 11:14 UTC from <a href="https://github.com/thorwhalen/hubcap/commit/4eef365818f43d5c063e3716626109550039e1ef">4eef365</a> (master) · hubcap 0.1.37 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -838,7 +840,7 @@ distribution, the LGPL relinking obligations are yours to honour.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cache-location">Cache location</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#github-repo-text-aggregate">github_repo_text_aggregate</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#a-repository-as-one-markdown-text">A repository as one markdown text</a></li>
 </ul>
 </li>
 <li class="toc-h1 nav-item toc-entry"><a class="reference internal nav-link" href="#recipes">Recipes</a><ul class="pst-show_toc_level nav section-nav flex-column">

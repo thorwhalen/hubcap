@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=1c946a6c"></script>
+    <script src="../_static/documentation_options.js?v=b8ecee75"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.36" />
+  <meta name="docsearch:version" content="0.1.37" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -465,7 +465,10 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.replace_relative_urls" title="hubcap.util.replace_relative_urls"><code class="xref py py-obj docutils literal notranslate"><span class="pre">replace_relative_urls</span></code></a>(markdown_str, root_url, *)</p></td>
 <td><p>Replace relative URLs in a markdown string with absolute URLs based on the root_url.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.transform_github_url" title="hubcap.util.transform_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transform_github_url</span></code></a>(url[, target_url_type])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.split_repo_reference" title="hubcap.util.split_repo_reference"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_repo_reference</span></code></a>(repo)</p></td>
+<td><p>The repository's URL, and the branch and path that the reference names (or None).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.transform_github_url" title="hubcap.util.transform_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transform_github_url</span></code></a>(url[, target_url_type])</p></td>
 <td><p>Transforms a GitHub URL to another type, updating components as needed.</p></td>
 </tr>
 </tbody>
@@ -1064,6 +1067,30 @@ See [issue]()</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hubcap.util.split_repo_reference">
+<span class="sig-prename descclassname"><span class="pre">hubcap.util.</span></span><span class="sig-name descname"><span class="pre">split_repo_reference</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/util.html#split_repo_reference"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.util.split_repo_reference" title="Link to this definition">#</a></dt>
+<dd><p>The repository’s URL, and the branch and path that the reference names (or None).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">split_repo_reference</span><span class="p">(</span><span class="s1">'thorwhalen/hubcap'</span><span class="p">)</span>
+<span class="go">('https://github.com/thorwhalen/hubcap', None, None)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">split_repo_reference</span><span class="p">(</span><span class="s1">'github.com/thorwhalen/hubcap/tree/dev/docs'</span><span class="p">)</span>
+<span class="go">('https://github.com/thorwhalen/hubcap', 'dev', 'docs')</span>
+</pre></div>
+</div>
+<p>An absolute path is not a repository, though it may have two parts:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">split_repo_reference</span><span class="p">(</span><span class="s1">'/home/me'</span><span class="p">)</span>
+<span class="gt">Traceback (most recent call last):</span>
+<span class="w">  </span><span class="c">...</span>
+<span class="gr">ValueError</span>: <span class="n">Not a reference to a GitHub repository: '/home/me'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hubcap.util.transform_github_url">
 <span class="sig-prename descclassname"><span class="pre">hubcap.util.</span></span><span class="sig-name descname"><span class="pre">transform_github_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_url_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'raw_file'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extras</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/util.html#transform_github_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.util.transform_github_url" title="Link to this definition">#</a></dt>
 <dd><p>Transforms a GitHub URL to another type, updating components as needed.</p>
@@ -1167,6 +1194,7 @@ See [issue]()</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.is_within"><code class="docutils literal notranslate"><span class="pre">is_within()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.parse_github_url"><code class="docutils literal notranslate"><span class="pre">parse_github_url()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.replace_relative_urls"><code class="docutils literal notranslate"><span class="pre">replace_relative_urls()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.split_repo_reference"><code class="docutils literal notranslate"><span class="pre">split_repo_reference()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.transform_github_url"><code class="docutils literal notranslate"><span class="pre">transform_github_url()</span></code></a></li>
 </ul>
   </nav></div>
