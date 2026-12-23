@@ -190,8 +190,12 @@ def _find_project_by_name(project_name: str) -> str | None:
         project_name: Simple project name (folder name)
 
     Returns:
-        Absolute path to project folder if found, None otherwise
+        Absolute path to project folder if found, None otherwise. Only a folder right
+        under a root is a project: a path, ``.`` or ``..`` finds nothing.
     """
+    if project_name in ("", ".", "..") or project_name != Path(project_name).name:
+        return None
+
     cached = _project_folder_cache.get(project_name)
     if cached is not None:
         if _is_project_folder(cached):

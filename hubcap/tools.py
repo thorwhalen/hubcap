@@ -110,7 +110,7 @@ from pathlib import Path
 import re
 from warnings import warn
 
-from hubcap.util import replace_relative_urls, generate_github_url
+from hubcap.util import absolutize_urls, generate_github_url, is_within
 
 
 def _raw_url(org, repo, branch="main", path=""):
@@ -153,6 +153,38 @@ def _handle_repo_root_url(repo_root_url, image_relative_dir=""):
         return repo_root_url
 
 
+def _ensure_plain_path_in(folder: Path, name: str) -> Path:
+    """The path of the file ``name`` right in ``folder``; any other name is refused.
+
+    Refused too: a hidden name, and one that is already a folder or a symbolic link.
+    """
+    path = folder / name
+    is_plain = name == path.name and not name.startswith(".")
+    if not (is_plain and is_within(path, folder)) or path.is_symlink() or path.is_dir():
+        raise ValueError(
+            f"The notebook names a file {name!r}: only plain names inside "
+            "the output folder are written"
+        )
+    return path
+
+
+def _ensure_no_link_to(folder: Path, relative_dir: str) -> Path:
+    """The path of ``relative_dir`` in ``folder``, refused if a part of it is a link.
+
+    A directory the caller places elsewhere, with ``..`` or an absolute path, is theirs.
+    """
+    relative = Path(relative_dir)
+    path = folder
+    for part in relative.parts:
+        path = path / part
+        is_ours = not relative.is_absolute() and ".." not in relative.parts
+        if is_ours and path.is_symlink():
+            raise ValueError(
+                f"{str(path)!r} is a symbolic link: nothing is written there"
+            )
+    return path
+
+
 # TODO: There's a same name function in hubcap.repo_slurp, as well as in contaix.markdwon and dn.src -- consolidate!!
 def notebook_to_markdown(
     notebook_path: str,
@@ -168,6 +200,11 @@ def notebook_to_markdown(
         notebook_path (str): Path to the Jupyter notebook.
         output_dir (str, optional): Directory where the Markdown file will be written.
                                     If None, the Markdown is returned as a string.
+                                    The notebook's images and attachments go in it too,
+                                    and no file is written unless each of their names
+                                    is a plain file name. Existing files of the same
+                                    names are replaced, whatever their type, so give
+                                    a folder of its own; symbolic links are refused.
         repo_root_url (str, optional): Root URL for replacing relative paths in the Markdown.
         image_relative_dir (str, optional): The (relative) directory where the images should be saved.
 
@@ -200,7 +237,8 @@ def notebook_to_markdown(
         raise FileNotFoundError(f"Notebook not found: {notebook_path}")
 
     # Load and convert the notebook to Markdown
-    markdown_exporter = MarkdownExporter()
+    # Templates come from nbconvert and Jupyter's folders, not from the current folder
+    markdown_exporter = MarkdownExporter(extra_template_basedirs=[])
     markdown_exporter.exclude_input_prompt = (
         True  # Optional: exclude input prompts like In[1]:
     )
@@ -208,9 +246,7 @@ def notebook_to_markdown(
 
     if repo_root_url:
         repo_root_url = _handle_repo_root_url(repo_root_url, image_relative_dir)
-        markdown_content = postprocess_markdown_from_notebook(
-            markdown_content, repo_root_url=repo_root_url
-        )
+        markdown_content = _clean_notebook_markdown(markdown_content, repo_root_url)
 
     # Save resources (like images) to the output directory if specified
     if output_dir is not None:
@@ -218,14 +254,21 @@ def notebook_to_markdown(
         output_dir.mkdir(parents=True, exist_ok=True)
 
         # Save images to the directory specified in `resources`
-        resource_dir = output_dir / image_relative_dir
+        resource_dir = _ensure_no_link_to(output_dir, image_relative_dir)
         resource_dir.mkdir(parents=True, exist_ok=True)
 
-        for filename, content in resources.get("outputs", {}).items():
-            (resource_dir / filename).write_bytes(content)
+        output_filename = _ensure_plain_path_in(output_dir, f"{notebook_path.stem}.md")
+        outputs = resources.get("outputs", {})
+        if len({name.casefold() for name in outputs}) < len(outputs):
+            raise ValueError("Two files the notebook names differ only by letter case")
+        contents = {
+            _ensure_plain_path_in(resource_dir, filename): content
+            for filename, content in outputs.items()
+        }
+        for path, content in contents.items():
+            path.write_bytes(content)
 
         # Write the Markdown file
-        output_filename = output_dir / f"{notebook_path.stem}.md"
         output_filename.write_text(markdown_content)
     else:
         # If no output directory is specified, images are not saved to disk.
@@ -233,6 +276,13 @@ def notebook_to_markdown(
         return markdown_content, resources
 
     return markdown_content
+
+
+def _clean_notebook_markdown(markdown: str, root_url: str) -> str:
+    """Make relative URLs absolute and drop what the conversion leaves behind."""
+    markdown = absolutize_urls(markdown, root_url)
+    markdown = re.sub("<style scoped>(.*?)</style>", "", markdown, flags=re.DOTALL)
+    return re.sub(r"```python\s*```", "", markdown, flags=re.DOTALL)
 
 
 def postprocess_markdown_from_notebook(
@@ -259,12 +309,7 @@ def postprocess_markdown_from_notebook(
             # If the source is a Markdown file, read its contents
             md_src = file_path.read_text()
 
-    # Replace relative URLs with absolute raw URLs
-    trg_str = replace_relative_urls(md_src, root_url=repo_root_url)
-
-    # Remove unwanted artifacts
-    trg_str = re.sub("<style scoped>(.*?)</style>", "", trg_str, flags=re.DOTALL)
-    trg_str = re.sub(r"```python\s*```", "", trg_str, flags=re.DOTALL)
+    trg_str = _clean_notebook_markdown(md_src, repo_root_url)
 
     # Save to the target file if specified
     if md_trg:
