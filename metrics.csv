@@ -1,32 +1,30 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T11:13:49.207725Z
-commit_sha,4eef365818f43d5c063e3716626109550039e1ef
-commit_message,"fix: the text export formats each file once and accepts what it documents (#30)
+timestamp,2026-12-23T12:37:56.891088Z
+commit_sha,2b93834d53c1ceb93bd2d59596ccd06a05fa30fb
+commit_message,"fix: a snapshot of one kind no longer hides the others, and repairs its own index
 
-* fix: the text export formats each file once and accepts what it documents
-
-* review: one reading of a reference, absolute paths refused, no request per issue
-
-* review: a repository named pull keeps its issues, a file is refused for every kind"
+Issues and pull requests each have a mark, a state with one mark for both is read
+again without refetching the comments of what is held, index entries that are missing
+are made from raw/, and a state or index file cut short no longer stops a run."
 python_version,3.10
-metrics.umpyre_stats.num_functions,34587
+metrics.umpyre_stats.num_functions,34590
 metrics.umpyre_stats.num_classes,5142
-metrics.umpyre_stats.total_lines,958057
-metrics.umpyre_stats.empty_lines,142762
-metrics.umpyre_stats.comment_lines,56904
-metrics.umpyre_stats.docs_lines,192754
-metrics.umpyre_stats.function_lines,611993
-metrics.umpyre_stats.empty_lines_ratio,0.14901201076762657
-metrics.umpyre_stats.comment_lines_ratio,0.05939521343719632
-metrics.umpyre_stats.function_lines_ratio,0.6387855837387546
-metrics.umpyre_stats.mean_lines_per_function,17.694307109607657
+metrics.umpyre_stats.total_lines,958101
+metrics.umpyre_stats.empty_lines,142769
+metrics.umpyre_stats.comment_lines,56908
+metrics.umpyre_stats.docs_lines,192756
+metrics.umpyre_stats.function_lines,612019
+metrics.umpyre_stats.empty_lines_ratio,0.1490124736327381
+metrics.umpyre_stats.comment_lines_ratio,0.05939666068608633
+metrics.umpyre_stats.function_lines_ratio,0.6387833850502191
+metrics.umpyre_stats.mean_lines_per_function,17.693524139924833
 metrics.umpyre_stats.files_analyzed,2168
-metrics.umpyre_stats.pypi_version,0.1.37
+metrics.umpyre_stats.pypi_version,0.1.38
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T10:59:57Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T11:15:18Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51315181218
+metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51318406020
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -42,4 +40,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,10.467916488647461
+collection_duration_seconds,8.305816173553467
