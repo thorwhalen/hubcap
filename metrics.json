@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 6.661314249038696,
+  "collection_duration_seconds": 8.316572427749634,
   "commit_message": "git runs with an argument list",
   "commit_sha": "7a3eb2e340314947e257e9798e108c58aad521ba",
   "metrics": {
@@ -11,19 +11,29 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 45782,
-      "comment_lines_ratio": 0.0582960669063942,
-      "docs_lines": 166574,
-      "empty_lines": 112824,
-      "empty_lines_ratio": 0.1436633491906649,
-      "files_analyzed": 1606,
-      "function_lines": 489984,
-      "function_lines_ratio": 0.623916387380688,
-      "mean_lines_per_function": 19.154964816262705,
-      "num_classes": 3507,
-      "num_functions": 25580,
+      "comment_lines": 46717,
+      "comment_lines_ratio": 0.058291107415000196,
+      "docs_lines": 203043,
+      "empty_lines": 114585,
+      "empty_lines_ratio": 0.14297336179865566,
+      "errors": [
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
+      ],
+      "files_analyzed": 1512,
+      "function_lines": 521077,
+      "function_lines_ratio": 0.6501734995501863,
+      "mean_lines_per_function": 21.02473369916075,
+      "num_classes": 3257,
+      "num_functions": 24784,
       "pypi_version": "0.1.33",
-      "total_lines": 785336
+      "total_errors": 7,
+      "total_lines": 801443
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +52,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T01:47:15.971192Z",
+  "timestamp": "2026-12-23T01:47:22.101136Z",
   "workflow_status": {}
 }
