@@ -126,6 +126,10 @@ def test_a_local_file_is_not_a_repository(clones, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     with pytest.raises(ResourceNotFound):
         ensure_repo_folder("pkg/a.py")
+    with pytest.raises(ResourceNotFound):
+        repo_slurp.wiki_mapping("pkg/a.py")
+    with pytest.raises(ResourceNotFound):
+        ensure_repo_folder(tmp_path / "missing")
     assert clones == []
 
 
@@ -138,7 +142,7 @@ def github_items(monkeypatch):
         # requester cannot ask, so reading what the list leaves out fails.
         listed = {
             "url": "https://api.github.com/repos/o/r/issues/1",
-            "html_url": f"https://github.com/o/r/{kind}/1",
+            "html_url": f"https://github.com/o/pull/{kind}/1",
             "title": title,
             "body": body,
             "comments": len(comments),

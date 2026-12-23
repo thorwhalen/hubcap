@@ -576,7 +576,7 @@ def split_repo_reference(repo: RepoSpec) -> tuple[str, str | None, str | None]:
     """
     if isinstance(repo, Repository):
         return ensure_github_url(repo), None, None
-    reference = repo.strip()
+    reference = os.fspath(repo).strip()
     prefix = _github_prefix_p.match(reference)
     if reference.startswith("/") and not prefix:
         raise ValueError(f"Not a reference to a GitHub repository: {repo!r}")

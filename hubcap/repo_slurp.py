@@ -428,7 +428,7 @@ def issues_mapping(repo, issue_json_to_text=_discussion_json_to_text):
         for number, issue in issues.items():
             # GitHub lists pull requests as issues. (Reading issue.pull_request would
             # cost a request per issue: the list leaves it out where there is none.)
-            if "/pull/" in issue.html_url:
+            if issue.html_url.split("/")[-2] == "pull":  # .../owner/repo/pull/12
                 continue
             comments = issue.get_comments() if issue.comments else ()
             d = {
@@ -445,6 +445,8 @@ def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=T
         if not os.path.isdir(repo):
             # the wiki is a repository of its own, without the branch or path of a URL
             try:
+                if os.path.exists(repo):
+                    raise ValueError(f"This is a file: {repo}")
                 repo, *_ = split_repo_reference(repo)
             except ValueError as e:
                 raise InvalidRepoReference(f"Not a GitHub repository: {repo}") from e
