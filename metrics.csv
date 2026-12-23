@@ -1,32 +1,26 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T03:04:18.376808Z
-commit_sha,0ab09341c055c5eff1539191b81742af1f1679bf
-commit_message,"fix: names that become local paths are plain names in their folder (#27)
-
-* fix: names that become local paths are plain names in their folder
-
-notebook_to_markdown writes only plain file names inside its output folder, checks them all before writing a file, takes its templates from nbconvert only and treats converted text as text. A project is found by its folder name right under a root, and every snapshot target is a repository name.
-
-* fix: count names that differ only by case before they become paths"
+timestamp,2026-12-23T10:00:40.377419Z
+commit_sha,80bdf9955fc79fbbdbbe597c4ef97f6eb75c36d4
+commit_message,fix: files and folders of a branch are read from that branch
 python_version,3.10
 metrics.umpyre_stats.num_functions,34583
 metrics.umpyre_stats.num_classes,5141
-metrics.umpyre_stats.total_lines,957969
+metrics.umpyre_stats.total_lines,957970
 metrics.umpyre_stats.empty_lines,142749
-metrics.umpyre_stats.comment_lines,56902
+metrics.umpyre_stats.comment_lines,56903
 metrics.umpyre_stats.docs_lines,192726
-metrics.umpyre_stats.function_lines,611904
-metrics.umpyre_stats.empty_lines_ratio,0.14901212878496067
-metrics.umpyre_stats.comment_lines_ratio,0.05939858179126882
-metrics.umpyre_stats.function_lines_ratio,0.6387513583424933
-metrics.umpyre_stats.mean_lines_per_function,17.693780181013793
+metrics.umpyre_stats.function_lines,611905
+metrics.umpyre_stats.empty_lines_ratio,0.14901197323506998
+metrics.umpyre_stats.comment_lines_ratio,0.059399563660657434
+metrics.umpyre_stats.function_lines_ratio,0.6387517354405671
+metrics.umpyre_stats.mean_lines_per_function,17.693809096955153
 metrics.umpyre_stats.files_analyzed,2168
-metrics.umpyre_stats.pypi_version,0.1.34
+metrics.umpyre_stats.pypi_version,0.1.35
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T03:03:47Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T03:05:57Z
 metrics.workflow_status.recent_failure_count,2
-metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51233833477
+metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51234228235
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -42,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,10.492896318435669
+collection_duration_seconds,8.657726287841797
