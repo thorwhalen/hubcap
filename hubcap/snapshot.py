@@ -23,6 +23,7 @@ True
 from __future__ import annotations
 
 import json
+import warnings
 from collections.abc import Callable, Iterable, Iterator, MutableMapping
 from typing import Any, Optional, Protocol
 
@@ -245,6 +246,56 @@ def _item_updated(item: dict) -> str:
     return item.get("updated_at") or item.get("updatedAt") or ""
 
 
+def _index_entry(repo: str, kind: str, item: dict) -> dict:
+    return dict(
+        key=f"{repo}/{kind}/{item['number']}",
+        repo=repo,
+        kind=kind,
+        number=item["number"],
+        title=item.get("title"),
+        updated_at=_item_updated(item),
+    )
+
+
+def _loads_or_none(text: str) -> Any:
+    """The JSON value of *text*, or ``None`` for a text that was cut short."""
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def _load_marks(state: MutableMapping, state_key: str) -> dict[str, dict[str, str]]:
+    if state_key not in state:
+        return {}
+    marks = _loads_or_none(state[state_key])
+    if marks is None:
+        warnings.warn(
+            f"{state_key} is not valid JSON (cut short?): fetching everything again."
+        )
+        return {}
+    return marks
+
+
+def _load_index(store: MutableMapping) -> dict[str, dict]:
+    """The index entries by key, those the index file lacks being made from ``raw/``."""
+    lines = store[INDEX_KEY].splitlines() if INDEX_KEY in store else []
+    index = {e["key"]: e for e in map(_loads_or_none, lines) if e}
+    for path in list(store):
+        # a folder gives its keys with the separator of the system
+        folder, _, key = path.replace("\\", "/").partition("/")
+        if folder != "raw" or not key.endswith(".json"):
+            continue
+        key = key[: -len(".json")]
+        repo, kind, number = (["", "", ""] + key.rsplit("/", 2))[-3:]
+        if key in index or kind not in KINDS or not number.isdigit():
+            continue
+        item = _loads_or_none(store[f"raw/{key}.json"])
+        if item:
+            index[key] = _index_entry(repo, kind, item)
+    return index
+
+
 def _default_store(root: str) -> MutableMapping:
     from dol import TextFiles, mk_dirs_if_missing
 
@@ -269,28 +320,21 @@ def snapshot_github(
         ``raw/<repo>/<kind>/<number>.json``, ``index.jsonl`` and ``raw.jsonl``.
     :param state: where the per-repo ``updated_at`` marks live; defaults to a
         ``.state.json`` entry inside *store*, so the folder is self-contained.
-    :param full: ignore the marks and refetch everything. This also repairs a snapshot
-        whose index lacks items.
+    :param full: ignore the marks and refetch everything.
     :return: counts of items written per kind.
 
-    The state mark is advanced only after a repo's items were all written and indexed, so
-    a crash re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is
-    made from the index at the end of a run, so the next complete run brings it up to date.
+    The state mark is advanced only after a repo's items were all written, so a crash
+    re-fetches (idempotently overwriting) rather than skipping. ``index.jsonl`` and
+    ``raw.jsonl`` are written at the end of a run; items that a stopped run left out of the
+    index are added to it, from ``raw/``, by the next run.
     """
     if isinstance(store, str):
         store = _default_store(store)
     client = client or GithubClient()
     state = store if state is None else state
     state_key = ".state.json"
-    marks: dict[str, dict[str, str]] = {}
-    if not full and state_key in state:
-        marks = json.loads(state[state_key])
-    index: dict[str, dict] = {}
-    if INDEX_KEY in store:
-        index = {
-            e["key"]: e
-            for e in map(json.loads, filter(None, store[INDEX_KEY].splitlines()))
-        }
+    marks = {} if full else _load_marks(state, state_key)
+    index = _load_index(store)
     kinds = tuple(kinds)
     counts = {k: 0 for k in kinds}
 
@@ -299,38 +343,40 @@ def snapshot_github(
         names = [target] if "/" in target else client.repos(target)
         repos += map(ensure_full_name, names)
 
-    def save_index() -> None:
-        store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
-
     for repo in repos:
         repo_marks = marks.setdefault(repo, {})
-        n_written = sum(counts.values())
 
         def write(kind: str, item: dict) -> None:
             key = f"{repo}/{kind}/{item['number']}"
             store[f"{key}.md"] = render(kind, repo, item)
             store[f"raw/{key}.json"] = json.dumps(item, sort_keys=True)
-            index[key] = dict(
-                key=key,
-                repo=repo,
-                kind=kind,
-                number=item["number"],
-                title=item.get("title"),
-                updated_at=_item_updated(item),
-            )
+            index[key] = _index_entry(repo, kind, item)
             counts[kind] += 1
 
-        if "issues" in kinds or "pulls" in kinds:
-            since = repo_marks.get("issues", "")
+        wanted = [k for k in ("issues", "pulls") if k in kinds]
+        if wanted:
+            # GitHub lists issues and pull requests together, but a run may take only one
+            # of them, so each has its mark. A state with no "pulls" mark is from a version
+            # that had one mark for both: it does not say which of them were written.
+            known = "pulls" in repo_marks
+            since = min(repo_marks[k] for k in wanted) if known else ""
+            seen = max(repo_marks.get("issues", ""), repo_marks.get("pulls", ""))
             newest = since
             for issue in client.issues(repo, since):
                 kind = "pulls" if "pull_request" in issue else "issues"
-                newest = max(newest, _item_updated(issue))
+                updated = _item_updated(issue)
+                newest = max(newest, updated)
                 if kind not in kinds:
                     continue
+                held = index.get(f"{repo}/{kind}/{issue['number']}")
+                if held and held["updated_at"] == updated < seen:
+                    continue  # written by an earlier run: spare its comments
                 issue = {**issue, "comments_data": list(client.comments(repo, issue))}
                 write(kind, issue)
-            repo_marks["issues"] = newest
+            before = repo_marks if known else {}
+            for k in ("issues", "pulls"):
+                mark = before.get(k, "")
+                repo_marks[k] = max(mark, newest) if k in wanted else mark
         if "discussions" in kinds:
             since = repo_marks.get("discussions", "")
             newest = since
@@ -338,11 +384,9 @@ def snapshot_github(
                 newest = max(newest, _item_updated(d))
                 write("discussions", d)
             repo_marks["discussions"] = newest
-        if sum(counts.values()) > n_written:
-            save_index()  # before the mark: a marked item is not fetched again
         state[state_key] = json.dumps(marks, sort_keys=True)
 
-    save_index()
+    store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
     store[RAW_KEY] = "".join(
         store[f"raw/{key}.json"] + "\n" for key in index if f"raw/{key}.json" in store
     )
