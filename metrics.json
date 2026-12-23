@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 10.197319746017456,
-  "commit_message": "fix: files and folders of a branch are read from that branch (#29)",
-  "commit_sha": "a606404c1be7df3fa95aeb9cc73b3186f621bf9f",
+  "collection_duration_seconds": 6.548347473144531,
+  "commit_message": "Merge 96e8f4f92e6a25b07795e1c652efb90918d42a59 into e48bf6031cbb4b9a483a5aee373084b4a565daad",
+  "commit_sha": "f6ff1f4967db42d3a66451aa63d3825be634d56e",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,29 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57952,
-      "comment_lines_ratio": 0.059730967402137874,
-      "docs_lines": 230116,
-      "empty_lines": 144203,
-      "empty_lines_ratio": 0.1486296364627707,
-      "errors": [
-        "_shape.py: invalid syntax (_shape.py, line 4)",
-        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
-        "_nbit.py: invalid syntax (_nbit.py, line 6)",
-        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
-        "_array_like.py: invalid syntax (_array_like.py, line 15)",
-        "_scalars.py: invalid syntax (_scalars.py, line 7)",
-        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
-      ],
-      "files_analyzed": 2072,
-      "function_lines": 636786,
-      "function_lines_ratio": 0.6563335831056352,
-      "mean_lines_per_function": 18.917057809993466,
-      "num_classes": 4949,
-      "num_functions": 33662,
-      "pypi_version": "0.1.35",
-      "total_errors": 7,
-      "total_lines": 970217
+      "comment_lines": 56904,
+      "comment_lines_ratio": 0.05940004947916395,
+      "docs_lines": 192728,
+      "empty_lines": 142750,
+      "empty_lines_ratio": 0.14901161716488567,
+      "files_analyzed": 2168,
+      "function_lines": 611916,
+      "function_lines_ratio": 0.6387572170162394,
+      "mean_lines_per_function": 17.693615544760583,
+      "num_classes": 5141,
+      "num_functions": 34584,
+      "pypi_version": "0.1.36",
+      "total_lines": 957979
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -44,14 +34,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T10:01:23Z",
+      "last_success_timestamp": "2026-12-23T10:10:50Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51303956622",
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51306047470",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T10:09:29.600551Z",
+  "timestamp": "2026-12-23T10:11:50.667680Z",
   "workflow_status": {}
 }
