@@ -1,4 +1,4 @@
-> built 2026-12-23 03:05 UTC from 0ab0934 (master) · hubcap 0.1.34. Details: build_info.json
+> built 2026-12-23 10:10 UTC from a606404 (master) · hubcap 0.1.35. Details: build_info.json
 
 # index.html.md
 
@@ -2493,18 +2493,18 @@ Transforms a GitHub URL to another type, updating components as needed.
 
 # About this build
 
-This documentation was built on **2026-12-23 03:05 UTC** from commit 0ab0934 on branch master, for **hubcap 0.1.34** (from pyproject.toml).
+This documentation was built on **2026-12-23 10:10 UTC** from commit a606404 on branch master, for **hubcap 0.1.35** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.34) is behind the latest release on PyPI (0.1.35): `pip install hubcap` gives newer code than these docs describe.
+- The documented version (0.1.35) is behind the latest release on PyPI (0.1.36): `pip install hubcap` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0ab09341c055c5eff1539191b81742af1f1679bf |
+| Commit              | a606404c1be7df3fa95aeb9cc73b3186f621bf9f |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2515,9 +2515,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51233825235                                                                   |
+| Run          | 51305578462                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 0ab09341c055c5eff1539191b81742af1f1679bf (in the history of the built commit) |
+| Event commit | a606404c1be7df3fa95aeb9cc73b3186f621bf9f (in the history of the built commit) |
 
 ## Tools
 
@@ -2542,13 +2542,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.35, newer than the documented version (0.1.34).
+Latest release: 0.1.36, newer than the documented version (0.1.35).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 0ab09341c055c5eff1539191b81742af1f1679bf
+git checkout a606404c1be7df3fa95aeb9cc73b3186f621bf9f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
