@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T14:16:51.786583Z
+timestamp,2026-12-23T14:16:55.367848Z
 commit_sha,d8deafe632303d7a6019d79190fdc502008ea26f
 commit_message,"fix: references and code fences the text export still read badly (#35)
 
@@ -10,19 +10,21 @@ commit_message,"fix: references and code fences the text export still read badly
 
 * test: a key has backslashes on Windows; leave peeled tags out"
 python_version,3.10
-metrics.umpyre_stats.num_functions,34596
-metrics.umpyre_stats.num_classes,5142
-metrics.umpyre_stats.total_lines,958219
-metrics.umpyre_stats.empty_lines,142791
-metrics.umpyre_stats.comment_lines,56912
-metrics.umpyre_stats.docs_lines,192793
-metrics.umpyre_stats.function_lines,612115
-metrics.umpyre_stats.empty_lines_ratio,0.14901708273369657
-metrics.umpyre_stats.comment_lines_ratio,0.059393520687859455
-metrics.umpyre_stats.function_lines_ratio,0.6388049078550937
-metrics.umpyre_stats.mean_lines_per_function,17.69323043126373
-metrics.umpyre_stats.files_analyzed,2168
+metrics.umpyre_stats.num_functions,33675
+metrics.umpyre_stats.num_classes,4950
+metrics.umpyre_stats.total_lines,970466
+metrics.umpyre_stats.empty_lines,144245
+metrics.umpyre_stats.comment_lines,57961
+metrics.umpyre_stats.docs_lines,230183
+metrics.umpyre_stats.function_lines,636996
+metrics.umpyre_stats.empty_lines_ratio,0.14863477958011925
+metrics.umpyre_stats.comment_lines_ratio,0.059724915659075124
+metrics.umpyre_stats.function_lines_ratio,0.6563815733884546
+metrics.umpyre_stats.mean_lines_per_function,18.91599109131403
+metrics.umpyre_stats.files_analyzed,2072
 metrics.umpyre_stats.pypi_version,0.1.39
+metrics.umpyre_stats.errors,"['_shape.py: invalid syntax (_shape.py, line 4)', '_dtype_like.py: invalid syntax (_dtype_like.py, line 21)', '_nbit.py: invalid syntax (_nbit.py, line 6)', '_char_codes.py: invalid syntax (_char_codes.py, line 3)', '_array_like.py: invalid syntax (_array_like.py, line 15)', '_scalars.py: invalid syntax (_scalars.py, line 7)', 'mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)']"
+metrics.umpyre_stats.total_errors,7
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-23T14:14:33Z
 metrics.workflow_status.recent_failure_count,0
@@ -39,4 +41,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,9.270540952682495
+collection_duration_seconds,7.437847852706909
