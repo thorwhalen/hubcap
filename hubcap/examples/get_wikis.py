@@ -5,6 +5,8 @@ import subprocess
 import shutil
 import tempfile
 
+from hubcap.util import ensure_full_name
+
 
 def download_github_wiki(repo_id: str, download_dir: str):
     """
@@ -26,6 +28,7 @@ def download_github_wiki(repo_id: str, download_dir: str):
     if not os.path.isdir(download_dir):
         os.makedirs(download_dir)
 
+    repo_id = ensure_full_name(repo_id)
     owner, repo_name = repo_id.split("/")
     destination = os.path.join(download_dir, owner, repo_name)
 
@@ -34,7 +37,7 @@ def download_github_wiki(repo_id: str, download_dir: str):
 
     with tempfile.TemporaryDirectory() as tmpdir:
         try:
-            subprocess.check_call(["git", "clone", wiki_repo, tmpdir])
+            subprocess.check_call(["git", "clone", "--", wiki_repo, tmpdir])
         except subprocess.CalledProcessError:
             # If git clone fails, wiki probably does not exist, so return
             return
