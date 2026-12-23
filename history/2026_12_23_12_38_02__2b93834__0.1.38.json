@@ -1,0 +1,57 @@
+{
+  "collection_duration_seconds": 9.828262329101562,
+  "commit_message": "fix: a snapshot of one kind no longer hides the others, and repairs its own index\n\nIssues and pull requests each have a mark, a state with one mark for both is read\nagain without refetching the comments of what is held, index entries that are missing\nare made from raw/, and a state or index file cut short no longer stops a run.",
+  "commit_sha": "2b93834d53c1ceb93bd2d59596ccd06a05fa30fb",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 57957,
+      "comment_lines_ratio": 0.059728056326184005,
+      "docs_lines": 230146,
+      "empty_lines": 144223,
+      "empty_lines_ratio": 0.14863018216145135,
+      "errors": [
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
+      ],
+      "files_analyzed": 2072,
+      "function_lines": 636900,
+      "function_lines_ratio": 0.65636245965365,
+      "mean_lines_per_function": 18.916510736879623,
+      "num_classes": 4950,
+      "num_functions": 33669,
+      "pypi_version": "0.1.38",
+      "total_errors": 7,
+      "total_lines": 970348
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T11:15:18Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51318406020",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T12:38:00.905602Z",
+  "workflow_status": {}
+}
