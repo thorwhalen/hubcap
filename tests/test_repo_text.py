@@ -223,7 +223,7 @@ def test_the_files_of_a_local_folder_are_listed_once(tmp_path, kinds):
     _write(tmp_path)
     (tmp_path / "docsrc").mkdir()
     (tmp_path / "docsrc" / "b.md").write_text("only a wiki has it")
-    text = repo_text_aggregate(tmp_path, kinds=kinds)
+    text = repo_text_aggregate(tmp_path, kinds=kinds).replace("\\", "/")  # Windows
     for name in ("README.md", "kite.py", "docsrc/b.md"):
         assert text.count(f"## {name}\n") == 1
 

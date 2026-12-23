@@ -791,7 +791,7 @@ def git_clone(repo, clone_to_folder=None, branch=None):
 
 def remote_branches(repo) -> set[str]:
     """The names of the branches and tags of a GitHub repository; none when git cannot tell."""
-    command = shlex.join(["ls-remote", "--heads", "--tags", "--", ensure_github_url(repo)])
+    command = shlex.join(["ls-remote", "--refs", "--heads", "--tags", "--", ensure_github_url(repo)])
     refs = git(command, suppress_errors=True, env={**_NO_QUESTIONS, **os.environ})
     return {line.split("/", 2)[2] for line in refs.splitlines() if line.count("/") > 1}
 
