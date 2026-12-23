@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 6.817485570907593,
-  "commit_message": "review: a repository named pull keeps its issues, a file is refused for every kind",
-  "commit_sha": "cc8b06c900ae0d7aa556024e1003d0b199832f61",
+  "collection_duration_seconds": 8.244620084762573,
+  "commit_message": "Merge cc8b06c900ae0d7aa556024e1003d0b199832f61 into de69734a2b417410daf27f7568b8465c56903385",
+  "commit_sha": "0c7e3e7739fe588d0227306f50bba9ad0f2aa40c",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,19 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 56902,
-      "comment_lines_ratio": 0.0593937458183158,
-      "docs_lines": 192752,
-      "empty_lines": 142761,
-      "empty_lines_ratio": 0.1490125223501561,
+      "comment_lines": 56904,
+      "comment_lines_ratio": 0.05939521343719632,
+      "docs_lines": 192754,
+      "empty_lines": 142762,
+      "empty_lines_ratio": 0.14901201076762657,
       "files_analyzed": 2168,
-      "function_lines": 611981,
-      "function_lines_ratio": 0.6387797258380852,
-      "mean_lines_per_function": 17.694471751575783,
+      "function_lines": 611993,
+      "function_lines_ratio": 0.6387855837387546,
+      "mean_lines_per_function": 17.694307109607657,
       "num_classes": 5142,
-      "num_functions": 34586,
-      "pypi_version": "0.1.35",
-      "total_lines": 958047
+      "num_functions": 34587,
+      "pypi_version": "0.1.37",
+      "total_lines": 958057
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T10:59:30.696587Z",
+  "timestamp": "2026-12-23T10:59:33.032944Z",
   "workflow_status": {}
 }
