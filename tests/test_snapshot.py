@@ -219,3 +219,64 @@ def test_the_index_is_written_once_per_run():
     store = Counting()
     snapshot_github(["org/a", "org/b", "org/c"], store=store, client=FakeClient())
     assert store.n == 1 and len(_index_keys(store)) == 9
+
+
+class FailingOn(FakeClient):
+    """Stops at the repository ``org/b``."""
+
+    def __init__(self, error):
+        super().__init__()
+        self.error = error
+
+    def issues(self, repo, since):
+        if repo == "org/b":
+            raise self.error
+        return super().issues(repo, since)
+
+
+def _change_first_item(client):
+    client.items[0].update(title="changed", updated_at="2026-01-05T00:00:00Z")
+    return client
+
+
+def test_the_index_follows_an_item_that_changed_before_a_run_was_killed():
+    store = {}
+    snapshot_github(["org/a"], store=store, client=FakeClient())
+    before = store["index.jsonl"]
+    client = _change_first_item(FailingOn(RuntimeError("rate limit")))
+    with pytest.raises(RuntimeError):
+        snapshot_github(["org/a", "org/b"], store=store, client=client)
+    assert "changed" in store["index.jsonl"]  # a failing repository does not hold the others back
+    store["index.jsonl"] = before  # what a killed run leaves
+    snapshot_github(["org/a"], store=store, client=_change_first_item(FakeClient()))
+    assert "changed" in store["index.jsonl"] and "changed" in store["raw.jsonl"]
+
+
+def test_a_comment_in_the_second_of_a_mark_is_not_hidden_by_the_mark_of_another_kind():
+    class Inclusive(FakeClient):  # as GitHub is
+        nits = 1
+
+        def issues(self, repo, since):
+            return [i for i in self.items if i["updated_at"] >= since]
+
+        def comments(self, repo, item):
+            return super().comments(repo, item) * self.nits
+
+    store, client = {}, Inclusive()
+    snapshot_github(["org/a"], store=store, client=client)
+    client.nits = 2
+    _change_first_item(client)
+    snapshot_github(["org/a"], store=store, client=client, kinds=("issues",))
+    snapshot_github(["org/a"], store=store, client=client)
+    assert store["org/a/pulls/2.md"].count("nit") == 2
+
+
+def test_a_discussion_updated_in_the_second_of_the_mark_is_read_again():
+    from hubcap.snapshot import GithubClient
+
+    nodes = [{"number": n, "updatedAt": f"2026-01-0{n}T00:00:00Z",
+              "comments": {"nodes": [], "pageInfo": {"hasNextPage": False}}} for n in (3, 2, 1)]
+    client = GithubClient("no-token")
+    client._graphql = lambda query, **kw: {"repository": {"discussions": {
+        "nodes": nodes, "pageInfo": {"hasNextPage": False}}}}
+    assert [d["number"] for d in client.discussions("org/a", "2026-01-02T00:00:00Z")] == [3, 2]

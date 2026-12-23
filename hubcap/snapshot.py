@@ -167,7 +167,8 @@ class GithubClient:
                 _DISCUSSIONS_QUERY, owner=owner, name=name, cursor=cursor
             )["repository"]["discussions"]
             for d in page["nodes"]:
-                if since and d["updatedAt"] <= since:
+                # as for issues, the second of the mark is read again: more may have come in it
+                if since and d["updatedAt"] < since:
                     return  # ordered newest-first: everything after is older
                 d["comments_data"] = self._all_discussion_comments(owner, name, d)
                 yield d
@@ -278,7 +279,11 @@ def _load_marks(state: MutableMapping, state_key: str) -> dict[str, dict[str, st
 
 
 def _load_index(store: MutableMapping) -> dict[str, dict]:
-    """The index entries by key, those the index file lacks being made from ``raw/``."""
+    """The index entries by key, made from ``raw/``.
+
+    ``raw/`` is written item by item and the index at the end of a run, so after a run that
+    was killed the index file is behind. Its line counts only where ``raw/`` has no item.
+    """
     lines = store[INDEX_KEY].splitlines() if INDEX_KEY in store else []
     index = {e["key"]: e for e in map(_loads_or_none, lines) if e}
     for path in list(store):
@@ -288,7 +293,7 @@ def _load_index(store: MutableMapping) -> dict[str, dict]:
             continue
         key = key[: -len(".json")]
         repo, kind, number = (["", "", ""] + key.rsplit("/", 2))[-3:]
-        if key in index or kind not in KINDS or not number.isdigit():
+        if kind not in KINDS or not number.isdigit():
             continue
         item = _loads_or_none(store[f"raw/{key}.json"])
         if item:
@@ -324,9 +329,9 @@ def snapshot_github(
     :return: counts of items written per kind.
 
     The state mark is advanced only after a repo's items were all written, so a crash
-    re-fetches (idempotently overwriting) rather than skipping. ``index.jsonl`` and
-    ``raw.jsonl`` are written at the end of a run; items that a stopped run left out of the
-    index are added to it, from ``raw/``, by the next run.
+    re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is
+    written at the end of a complete run, ``index.jsonl`` also when a run fails; what a killed
+    run left out of the index is added to it, from ``raw/``, by the next run.
     """
     if isinstance(store, str):
         store = _default_store(store)
@@ -343,50 +348,54 @@ def snapshot_github(
         names = [target] if "/" in target else client.repos(target)
         repos += map(ensure_full_name, names)
 
-    for repo in repos:
-        repo_marks = marks.setdefault(repo, {})
+    try:
+        for repo in repos:
+            repo_marks = marks.setdefault(repo, {})
 
-        def write(kind: str, item: dict) -> None:
-            key = f"{repo}/{kind}/{item['number']}"
-            store[f"{key}.md"] = render(kind, repo, item)
-            store[f"raw/{key}.json"] = json.dumps(item, sort_keys=True)
-            index[key] = _index_entry(repo, kind, item)
-            counts[kind] += 1
+            def write(kind: str, item: dict) -> None:
+                key = f"{repo}/{kind}/{item['number']}"
+                store[f"{key}.md"] = render(kind, repo, item)
+                store[f"raw/{key}.json"] = json.dumps(item, sort_keys=True)
+                index[key] = _index_entry(repo, kind, item)
+                counts[kind] += 1
 
-        wanted = [k for k in ("issues", "pulls") if k in kinds]
-        if wanted:
-            # GitHub lists issues and pull requests together, but a run may take only one
-            # of them, so each has its mark. A state with no "pulls" mark is from a version
-            # that had one mark for both: it does not say which of them were written.
-            known = "pulls" in repo_marks
-            since = min(repo_marks[k] for k in wanted) if known else ""
-            seen = max(repo_marks.get("issues", ""), repo_marks.get("pulls", ""))
-            newest = since
-            for issue in client.issues(repo, since):
-                kind = "pulls" if "pull_request" in issue else "issues"
-                updated = _item_updated(issue)
-                newest = max(newest, updated)
-                if kind not in kinds:
-                    continue
-                held = index.get(f"{repo}/{kind}/{issue['number']}")
-                if held and held["updated_at"] == updated < seen:
-                    continue  # written by an earlier run: spare its comments
-                issue = {**issue, "comments_data": list(client.comments(repo, issue))}
-                write(kind, issue)
-            before = repo_marks if known else {}
-            for k in ("issues", "pulls"):
-                mark = before.get(k, "")
-                repo_marks[k] = max(mark, newest) if k in wanted else mark
-        if "discussions" in kinds:
-            since = repo_marks.get("discussions", "")
-            newest = since
-            for d in client.discussions(repo, since):
-                newest = max(newest, _item_updated(d))
-                write("discussions", d)
-            repo_marks["discussions"] = newest
-        state[state_key] = json.dumps(marks, sort_keys=True)
-
-    store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
+            wanted = [k for k in ("issues", "pulls") if k in kinds]
+            if wanted:
+                # GitHub lists issues and pull requests together, but a run may take only one
+                # of them, so each has its mark. A state with no "pulls" mark is from a version
+                # that had one mark for both: it does not say which of them were written.
+                known = "pulls" in repo_marks
+                since = min(repo_marks[k] for k in wanted) if known else ""
+                newest = since
+                for issue in client.issues(repo, since):
+                    kind = "pulls" if "pull_request" in issue else "issues"
+                    updated = _item_updated(issue)
+                    newest = max(newest, updated)
+                    if kind not in kinds:
+                        continue
+                    held = index.get(f"{repo}/{kind}/{issue['number']}")
+                    seen = repo_marks.get(kind if known else "issues", "")
+                    if held and held["updated_at"] == updated < seen:
+                        continue  # written by an earlier run: spare its comments
+                    issue = {
+                        **issue,
+                        "comments_data": list(client.comments(repo, issue)),
+                    }
+                    write(kind, issue)
+                before = repo_marks if known else {}
+                for k in ("issues", "pulls"):
+                    mark = before.get(k, "")
+                    repo_marks[k] = max(mark, newest) if k in wanted else mark
+            if "discussions" in kinds:
+                since = repo_marks.get("discussions", "")
+                newest = since
+                for d in client.discussions(repo, since):
+                    newest = max(newest, _item_updated(d))
+                    write("discussions", d)
+                repo_marks["discussions"] = newest
+            state[state_key] = json.dumps(marks, sort_keys=True)
+    finally:
+        store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
     store[RAW_KEY] = "".join(
         store[f"raw/{key}.json"] + "\n" for key in index if f"raw/{key}.json" in store
     )
