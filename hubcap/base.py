@@ -445,7 +445,8 @@ class BranchDir(KvReader):
     def __getitem__(self, k):
         if k.endswith("/"):
             k = k[:-1]  # remove the / suffix
-        t = self.src.get_contents(k)
+        # without ref, GitHub answers from the repository's default branch
+        t = self.src.get_contents(k, ref=self.branch_name)
         # TODO: There is an inefficiency here in the isinstance(t, list) case
         if isinstance(
             t, list
