@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 13.000473022460938,
-  "commit_message": "git runs with an argument list (#26)",
-  "commit_sha": "80a1107195baae7d3a846607930d04f85fc27519",
+  "collection_duration_seconds": 6.222026348114014,
+  "commit_message": "fix: count names that differ only by case before they become paths",
+  "commit_sha": "56a175949411c4968b2e62125cde227a2011fe79",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,19 +11,29 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 45782,
-      "comment_lines_ratio": 0.0582960669063942,
-      "docs_lines": 166574,
-      "empty_lines": 112824,
-      "empty_lines_ratio": 0.1436633491906649,
-      "files_analyzed": 1606,
-      "function_lines": 489984,
-      "function_lines_ratio": 0.623916387380688,
-      "mean_lines_per_function": 19.154964816262705,
-      "num_classes": 3507,
-      "num_functions": 25580,
-      "pypi_version": "0.1.33",
-      "total_lines": 785336
+      "comment_lines": 57951,
+      "comment_lines_ratio": 0.05972999826842682,
+      "docs_lines": 230116,
+      "empty_lines": 144203,
+      "empty_lines_ratio": 0.1486297896550871,
+      "errors": [
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
+      ],
+      "files_analyzed": 2072,
+      "function_lines": 636785,
+      "function_lines_ratio": 0.6563332288892371,
+      "mean_lines_per_function": 18.917028102905352,
+      "num_classes": 4949,
+      "num_functions": 33662,
+      "pypi_version": "0.1.34",
+      "total_errors": 7,
+      "total_lines": 970216
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -33,15 +43,15 @@
       "total_loc": 0
     },
     "workflow_status": {
-      "last_run_status": "success",
-      "last_success_timestamp": "2026-12-23T01:47:34Z",
-      "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51221500231",
+      "last_run_status": "failure",
+      "last_success_timestamp": "2026-12-23T01:51:49Z",
+      "recent_failure_count": 2,
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51231951369",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T01:50:17.032813Z",
+  "timestamp": "2026-12-23T03:02:00.254337Z",
   "workflow_status": {}
 }
