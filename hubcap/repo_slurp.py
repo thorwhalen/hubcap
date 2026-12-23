@@ -9,9 +9,11 @@
 #  take care of caching what it clones (or in the case of discussions, downloads)
 
 import os
+import re
 from typing import Union, Literal, get_args
 from collections.abc import Mapping
 from hubcap.util import (
+    branch_and_path_candidates,
     ensure_folder_to_clone_into,
     git_clone,
     git_wiki_clone,
@@ -35,6 +37,23 @@ from collections.abc import Callable, Iterable
 KvToText = Callable[[KT, VT], str]
 
 
+def _fenced(text: str, language: str = "") -> str:
+    """``text`` as a code block, whose fence is longer than any run of backticks in it.
+
+    >>> _fenced("x = 1", "python")
+    '```python\\nx = 1\\n```'
+    >>> print(_fenced("```\\na\\n```"))
+    ````
+    ```
+    a
+    ```
+    ````
+    """
+    longest = max(map(len, re.findall("`{3,}", text)), default=2)
+    fence = "`" * (longest + 1)
+    return f"{fence}{language}\n{text}\n{fence}"
+
+
 def kv_to_python_aware_markdown(k, v) -> str:
     r"""Puts .py content in a code block, and returns a markdown formatted string.
 
@@ -43,7 +62,7 @@ def kv_to_python_aware_markdown(k, v) -> str:
     """
     if k.endswith(".py"):
         # if it's a python file, we'll put it in a code block
-        v = f"```python\n{v}\n```\n"
+        v = _fenced(v, "python") + "\n"
     return f"## {k}\n\n{v}\n\n"
 
 
@@ -206,7 +225,7 @@ def _markdown_lines(notebook, process_code, process_markdown, process_output):
         elif cell.cell_type == "code":
             processed_code = process_code(cell.source)
             if processed_code is not None:
-                yield f"```python\n{processed_code}\n```"
+                yield _fenced(processed_code, "python")
             for output in cell.get("outputs", []):
                 if output.output_type == "stream":
                     text = output.text
@@ -218,7 +237,7 @@ def _markdown_lines(notebook, process_code, process_markdown, process_output):
                     continue
                 processed_output = process_output(text)
                 if processed_output is not None:
-                    yield f"```\n{processed_output}\n```"
+                    yield _fenced(processed_output)
 
 
 # TODO: Move to markdown utils module or package
@@ -291,6 +310,23 @@ def _is_local_git_repo(repo: str):
     return os.path.isdir(repo) and os.path.isdir(os.path.join(repo, ".git"))
 
 
+def _is_local_folder(repo) -> bool:
+    return isinstance(repo, (str, os.PathLike)) and os.path.isdir(repo)
+
+
+def _split_github_reference(repo) -> tuple[str, str | None, str | None]:
+    """:func:`split_repo_reference`, that refuses an existing local file, whatever its name."""
+    try:
+        if isinstance(repo, (str, os.PathLike)) and os.path.exists(repo):
+            if not os.path.isdir(repo):
+                raise ValueError(f"This is a file: {repo}")
+        return split_repo_reference(repo)
+    except ValueError as e:
+        raise InvalidRepoReference(
+            f"Neither a local folder nor a GitHub repository: {repo}"
+        ) from e
+
+
 def ensure_repo_folder(
     repo: str, clone_func=git_clone, local_folder: DirPathString | None = None
 ) -> DirPathString:
@@ -303,26 +339,19 @@ def ensure_repo_folder(
 
     If the repo is a GitHub URL with a branch and/or path specification,
     (e.g., https://github.com/user/repo/tree/branch/path), the function will:
-    - Clone the specified branch
+    - Clone the specified branch (its name may have slashes)
     - Return the path to the subfolder if a path is specified
     """
-    if os.path.isdir(repo):
+    if _is_local_folder(repo):
         return repo
 
-    try:
-        if os.path.exists(repo):
-            raise ValueError(f"This is a file: {repo}")
-        base_repo_url, branch, path = split_repo_reference(repo)
-    except ValueError as e:
-        raise InvalidRepoReference(
-            f"Neither a local folder nor a GitHub repository: {repo}"
-        ) from e
+    base_repo_url, branch, path = _split_github_reference(repo)
     local_folder = ensure_folder_to_clone_into(local_folder)
 
     try:
         # Clone with branch if specified
         if branch:
-            clone_func(base_repo_url, local_folder, branch=branch)
+            path = _clone_branch(clone_func, base_repo_url, local_folder, branch, path)
         else:
             clone_func(base_repo_url, local_folder)
 
@@ -340,6 +369,18 @@ def ensure_repo_folder(
         raise ResourceNotFound(
             f"Couldn't find a (or error cloning with {clone_func}) a resource at {repo}"
         ) from e
+
+
+def _clone_branch(clone_func, url, folder, branch, path) -> str | None:
+    """Clone the branch that ``/tree/<branch>/<path>`` names; returns what is left of the path."""
+    first_error = None
+    for name, rest in branch_and_path_candidates(branch, path):
+        try:
+            clone_func(url, folder, branch=name)
+            return rest
+        except CalledProcessError as e:  # no such branch, maybe
+            first_error = first_error or e
+    raise first_error
 
 
 def _decode_to_text_or_skip(obj, log_error_function=False):
@@ -409,7 +450,7 @@ def _discussion_json_to_text(d: dict, header_level=2):
 # TODO: A lot of this mapping (discussions, wikie, repo_files) stuff is remeniscent of
 #       dol.store_aggregate. Maybe we should integrate that here.
 def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
-    repo_url, *_ = split_repo_reference(repo)
+    repo_url, *_ = _split_github_reference(repo)
     discussions = RepoReader(repo_url)["discussions"]
 
     def _gen():
@@ -421,7 +462,7 @@ def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
 
 def issues_mapping(repo, issue_json_to_text=_discussion_json_to_text):
     """The open issues of a repository, each with its comments (pull requests left out)."""
-    repo_url, *_ = split_repo_reference(repo)
+    repo_url, *_ = _split_github_reference(repo)
     issues = RepoReader(repo_url)["issues"]
 
     def _gen():
@@ -442,18 +483,13 @@ def issues_mapping(repo, issue_json_to_text=_discussion_json_to_text):
 
 def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=True):
     try:
-        if not os.path.isdir(repo):
+        if not _is_local_folder(repo):
             # the wiki is a repository of its own, without the branch or path of a URL
-            try:
-                if os.path.exists(repo):
-                    raise ValueError(f"This is a file: {repo}")
-                repo, *_ = split_repo_reference(repo)
-            except ValueError as e:
-                raise InvalidRepoReference(f"Not a GitHub repository: {repo}") from e
+            repo, *_ = _split_github_reference(repo)
         local_repo_folder = ensure_repo_folder(
             repo, clone_func=partial(git_wiki_clone, suppress_errors=suppress_errors)
         )
-        s = filt_iter(TextFiles(local_repo_folder), filt=re.compile(r".*\.md$").search)
+        s = filt_iter(TextFiles(os.fspath(local_repo_folder)), filt=re.compile(r".*\.md$").search)
         return s
     except ResourceNotFound:
         if default is NotSet:
@@ -484,7 +520,7 @@ def repo_files_mapping(
         )
 
     # Create a mapping for the files in the target folder
-    mapping = folder_to_mapping(local_repo_folder)
+    mapping = folder_to_mapping(os.fspath(local_repo_folder))
 
     if extra_key_filter:
         if isinstance(extra_key_filter, str):
@@ -543,7 +579,8 @@ def repo_text_aggregate(
     Clone a git repository and aggregate all file contents into a string.
 
     Args:
-        repo (str): The GitHub repository in the format 'owner/repo' or github url.
+        repo (str): The GitHub repository in the format 'owner/repo' or github url, or a local
+            folder, whose ``.md`` files are listed once though they may be its wiki too.
         kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
             The kind or kinds of content to aggregate: 'files', 'wiki', 'discussions',
             'issues' (the open ones). Defaults to ('files', 'wiki', 'discussions').
@@ -561,7 +598,12 @@ def repo_text_aggregate(
     if isinstance(kinds, str):
         kinds = (kinds,)
     text = ""
+    listed = set()
     for kind in kinds:
         mapping = github_repo_mapping(repo, kind=kind)
+        if _is_local_folder(repo) and kind in ("files", "wiki"):
+            # both read the same folder: a file is listed under the first kind that has it
+            mapping = {k: v for k, v in mapping.items() if k not in listed}
+            listed |= mapping.keys()
         text += text_from_mapping(mapping)
     return text

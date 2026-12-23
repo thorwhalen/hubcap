@@ -567,6 +567,14 @@ def split_repo_reference(repo: RepoSpec) -> tuple[str, str | None, str | None]:
     >>> split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')
     ('https://github.com/thorwhalen/hubcap', 'dev', 'docs')
 
+    What a browser adds to the address is left out:
+
+    >>> split_repo_reference('https://github.com/thorwhalen/hubcap/tree/dev?tab=readme#use')
+    ('https://github.com/thorwhalen/hubcap', 'dev', None)
+
+    A branch may have slashes, which the text does not tell from those of the path: only
+    its first part is taken for the branch. :func:`branch_and_path_candidates` has the others.
+
     An absolute path is not a repository, though it may have two parts:
 
     >>> split_repo_reference('/home/me')
@@ -580,6 +588,8 @@ def split_repo_reference(repo: RepoSpec) -> tuple[str, str | None, str | None]:
     prefix = _github_prefix_p.match(reference)
     if reference.startswith("/") and not prefix:
         raise ValueError(f"Not a reference to a GitHub repository: {repo!r}")
+    if prefix:
+        reference = re.split(r"[?#]", reference, maxsplit=1)[0]
     try:
         return ensure_github_url(reference), None, None
     except ValueError:  # there is more than the repository
@@ -588,6 +598,25 @@ def split_repo_reference(repo: RepoSpec) -> tuple[str, str | None, str | None]:
         parts = parse_github_url(reference)
         full_name = f"{parts['username']}/{parts['repository']}"
         return ensure_github_url(full_name), parts.get("branch"), parts.get("path")
+
+
+def branch_and_path_candidates(
+    branch: str | None, path: str | None
+) -> list[tuple[str | None, str | None]]:
+    """The branches and paths that ``/tree/<branch>/<path>`` may mean, the shortest branch first.
+
+    At most one of the branches exists: git allows no ``feature/x`` beside a ``feature``.
+
+    >>> branch_and_path_candidates('feature', 'x/docs')
+    [('feature', 'x/docs'), ('feature/x', 'docs'), ('feature/x/docs', None)]
+    >>> branch_and_path_candidates(None, None)
+    [(None, None)]
+    """
+    parts = [part for part in (path or "").split("/") if part]
+    return [
+        ("/".join([branch, *parts[:n]]) if n else branch, "/".join(parts[n:]) or None)
+        for n in range(len(parts) + 1)
+    ]
 
 
 def ensure_repo_obj(repo: RepoSpec) -> Repository:
@@ -667,6 +696,7 @@ def git(
     work_tree=None,
     git_dir=None,
     suppress_errors=False,
+    env=None,
 ):
     """Launch git commands.
 
@@ -677,6 +707,7 @@ def git(
     :param command: git command (e.g. 'status', 'branch', 'commit -m "blah"', 'push', etc.)
     :param work_tree: The work_tree directory (i.e. where the project is)
     :param git_dir: The .git directory (usually, and by default, will be taken to be "{work_tree}/.git/"
+    :param env: Environment variables to add to those of this process
     :param suppress_errors: If True, suppress errors and return an empty string or None.
     :return: What ever the command line returns (decoded to string), or an empty string/None if errors are suppressed.
     """
@@ -687,7 +718,7 @@ def git(
     """
     args = _build_git_command(command, work_tree, git_dir)
     try:
-        r = subprocess.check_output(args)
+        r = subprocess.check_output(args, env={**os.environ, **(env or {})})
         if isinstance(r, bytes):
             r = r.decode()
         return r.strip()
@@ -703,6 +734,11 @@ def _ensure_not_an_option(value: str, kind: str) -> str:
     if value.startswith("-"):
         raise ValueError(f"A {kind} can't start with a dash: {value!r}")
     return value
+
+
+# A repository that does not exist looks to git like a private one: it would ask for a user
+# name, in a terminal that maybe nobody watches.
+_NO_QUESTIONS = {"GIT_TERMINAL_PROMPT": "0"}
 
 
 def _clone_command(
@@ -733,7 +769,8 @@ def _prep_git_clone_args(repo, clone_to_folder=None, branch=None):
 def git_clone(repo, clone_to_folder=None, branch=None):
     """Clone a GitHub repository, optionally specifying a branch.
 
-    Links in the repository are written as text files, not as links.
+    Links in the repository are written as text files, not as links. Git asks for no user
+    name or password: a private repository needs credentials that git has already.
 
     Args:
         repo: Repository URL or identifier
@@ -746,7 +783,7 @@ def git_clone(repo, clone_to_folder=None, branch=None):
     repo_url, clone_to_folder, branch = _prep_git_clone_args(
         repo, clone_to_folder, branch
     )
-    git(_clone_command(repo_url, clone_to_folder, branch))
+    git(_clone_command(repo_url, clone_to_folder, branch), env=_NO_QUESTIONS)
     return clone_to_folder
 
 
@@ -756,6 +793,7 @@ def git_wiki_clone(repo, clone_to_folder=None, *, suppress_errors=False):
         git(
             _clone_command(f"{repo_url}.wiki.git", clone_to_folder),
             suppress_errors=suppress_errors,
+            env=_NO_QUESTIONS,
         )
     except subprocess.CalledProcessError as e:
         if next(iter(e.args), None) == 128:

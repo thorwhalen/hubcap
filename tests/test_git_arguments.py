@@ -319,3 +319,37 @@ def test_wiki_example(local_github, monkeypatch):
     assert (local_github / "wikis" / "o" / "r" / "README.md").is_file()
     with pytest.raises(ValueError):
         download_github_wiki("o/..", str(local_github / "wikis"))
+
+
+@pytest.mark.parametrize("branch", ["feature/x", "a/b/c"])
+@pytest.mark.parametrize("path, listed", [("", "README.md"), ("/docs", "a.md")])
+def test_a_branch_with_slashes(local_github, tmp_path, branch, path, listed):
+    source = tmp_path / "server" / "o" / "r"
+    _run_git("branch", branch, cwd=source)
+    _run_git("branch", "docs", cwd=source)  # a branch named as the path is not it
+    folder = ensure_repo_folder(f"{URL}/tree/{branch}{path}?tab=readme-ov-file#x")
+    assert listed in os.listdir(folder)
+    top = os.path.dirname(folder) if path else folder
+    assert util.git("rev-parse --abbrev-ref HEAD", work_tree=top) == branch
+
+
+def test_a_branch_that_is_not_there(local_github):
+    with pytest.raises(ResourceNotFound) as error:
+        ensure_repo_folder(f"{URL}/tree/no/such/branch")
+    assert "no" in error.value.__cause__.cmd  # the plainest reading is the one reported
+
+
+def test_cloning_asks_no_question(monkeypatch):
+    seen = []
+    monkeypatch.setenv("KEPT", "yes")
+    monkeypatch.setattr(
+        util.subprocess, "check_output", lambda args, env: seen.append(env) or b""
+    )
+    util.git_clone("o/r", "f")
+    util.git_wiki_clone("o/r", "f")
+    util.git("status")
+    assert [env.get("GIT_TERMINAL_PROMPT") for env in seen[:2]] == ["0", "0"]
+    assert all(env["KEPT"] == "yes" for env in seen)
+    assert "GIT_TERMINAL_PROMPT" not in {**seen[2], **os.environ} or (
+        seen[2]["GIT_TERMINAL_PROMPT"] == os.environ["GIT_TERMINAL_PROMPT"]
+    )

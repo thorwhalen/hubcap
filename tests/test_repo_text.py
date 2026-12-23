@@ -178,3 +178,66 @@ def test_issues_and_discussions(github_items, repo):
 def test_an_unknown_kind_names_the_known_ones():
     with pytest.raises(ValueError, match="files.*wiki.*discussions.*issues"):
         github_repo_mapping("o/r", kind="stars")
+
+
+# --------------------------------------------------------------------------------------
+# References that are not a text, or not a repository
+
+
+def test_no_kind_takes_a_local_file_for_a_repository(
+    clones, github_items, tmp_path, monkeypatch
+):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "a.py").write_text("")
+    monkeypatch.chdir(tmp_path)
+    for kind in ("files", "issues", "discussions"):
+        with pytest.raises(ResourceNotFound, match="pkg/a.py"):
+            github_repo_mapping("pkg/a.py", kind=kind)
+    assert github_repo_mapping("pkg/a.py", kind="wiki") == {}  # as for any other
+    assert clones == [] and github_items == []
+
+
+@pytest.mark.parametrize("kind", ["files", "wiki"])
+def test_a_folder_may_be_a_path(tmp_path, kind):
+    _write(tmp_path)
+    assert github_repo_mapping(tmp_path, kind=kind)["README.md"] == FILES["README.md"]
+
+
+def test_a_repository_object(clones, tmp_path):
+    from github.Repository import Repository
+
+    repo = Repository(
+        SimpleNamespace(is_not_lazy=False), {}, {"full_name": "o/r"}, completed=False
+    )
+    assert "kite.py" in github_repo_mapping(repo)
+    (tmp_path / "clone").rename(tmp_path / "files")
+    assert "Home.md" in github_repo_mapping(repo, kind="wiki")
+    assert clones == [
+        ("files", "https://github.com/o/r", None),
+        ("wiki", "https://github.com/o/r"),
+    ]
+
+
+@pytest.mark.parametrize("kinds", [("files", "wiki"), ("wiki", "files")])
+def test_the_files_of_a_local_folder_are_listed_once(tmp_path, kinds):
+    _write(tmp_path)
+    (tmp_path / "docsrc").mkdir()
+    (tmp_path / "docsrc" / "b.md").write_text("only a wiki has it")
+    text = repo_text_aggregate(tmp_path, kinds=kinds)
+    for name in ("README.md", "kite.py", "docsrc/b.md"):
+        assert text.count(f"## {name}\n") == 1
+
+
+def test_a_file_that_holds_a_code_fence_stays_in_its_own():
+    code = 'def fly():\n    """\n    ````\n    x\n    ````\n    """'
+    text = kv_to_python_aware_markdown("kite.py", code)
+    assert text == f"## kite.py\n\n`````python\n{code}\n`````\n\n\n"
+
+
+def test_a_notebook_cell_that_holds_a_code_fence_stays_in_its_own():
+    nbformat = pytest.importorskip("nbformat")
+    cell = nbformat.v4.new_code_cell("s = '''\n```\na\n```\n'''")
+    cell.outputs = [nbformat.v4.new_output("stream", text="```\nb\n```")]
+    notebook = nbformat.writes(nbformat.v4.new_notebook(cells=[cell]))
+    text = repo_slurp.notebook_to_markdown(notebook)
+    assert text.count("````python\n") == 1 and text.count("````") == 4
