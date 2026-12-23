@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 6.297085762023926,
-  "commit_message": "Merge 1c1cc8f9b47d658c41dca041a685014551037139 into b9c392396e1b9223373c04b45d77a99087db5824",
-  "commit_sha": "71d9dd976f2f4b96addad0f508cfebbfa48b7feb",
+  "collection_duration_seconds": 6.563603401184082,
+  "commit_message": "Merge 80bdf9955fc79fbbdbbe597c4ef97f6eb75c36d4 into b9c392396e1b9223373c04b45d77a99087db5824",
+  "commit_sha": "ba05e7de1d57c9b67c340bd1bef622332364e524",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,29 +11,29 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57949,
-      "comment_lines_ratio": 0.05972430496508722,
-      "docs_lines": 230137,
-      "empty_lines": 144214,
-      "empty_lines_ratio": 0.14863208884079257,
+      "comment_lines": 57952,
+      "comment_lines_ratio": 0.059730967402137874,
+      "docs_lines": 230116,
+      "empty_lines": 144203,
+      "empty_lines_ratio": 0.1486296364627707,
       "errors": [
-        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)",
         "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
-        "_nbit.py: invalid syntax (_nbit.py, line 6)",
-        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
         "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_shape.py: invalid syntax (_shape.py, line 4)",
         "_scalars.py: invalid syntax (_scalars.py, line 7)",
-        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)"
       ],
       "files_analyzed": 2072,
-      "function_lines": 636846,
-      "function_lines_ratio": 0.6563561876787509,
-      "mean_lines_per_function": 18.91659240777045,
+      "function_lines": 636786,
+      "function_lines_ratio": 0.6563335831056352,
+      "mean_lines_per_function": 18.917057809993466,
       "num_classes": 4949,
-      "num_functions": 33666,
+      "num_functions": 33662,
       "pypi_version": "0.1.35",
       "total_errors": 7,
-      "total_lines": 970275
+      "total_lines": 970217
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -52,6 +52,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T10:00:56.811208Z",
+  "timestamp": "2026-12-23T10:01:00.334727Z",
   "workflow_status": {}
 }
