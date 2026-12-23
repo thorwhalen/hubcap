@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T10:10:07Z",
+  "built_at": "2026-12-23T10:29:04Z",
   "package": {
     "name": "hubcap",
-    "version": "0.1.35",
+    "version": "0.1.36",
     "display_name": "hubcap",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a606404c1be7df3fa95aeb9cc73b3186f621bf9f",
-    "short_commit": "a606404",
+    "commit": "6ed7ebb54eeaf841b635d7348ac246a73771730c",
+    "short_commit": "6ed7ebb",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hubcap",
-    "commit_url": "https://github.com/thorwhalen/hubcap/commit/a606404c1be7df3fa95aeb9cc73b3186f621bf9f",
+    "commit_url": "https://github.com/thorwhalen/hubcap/commit/6ed7ebb54eeaf841b635d7348ac246a73771730c",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hubcap",
-    "sha": "a606404c1be7df3fa95aeb9cc73b3186f621bf9f",
+    "sha": "6ed7ebb54eeaf841b635d7348ac246a73771730c",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51305578462",
-    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51305578462",
+    "run_id": "51309229908",
+    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51309229908",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.36",
+    "latest": "0.1.37",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout a606404c1be7df3fa95aeb9cc73b3186f621bf9f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout 6ed7ebb54eeaf841b635d7348ac246a73771730c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.35) is behind the latest release on PyPI (0.1.36): `pip install hubcap` gives newer code than these docs describe."
+      "The documented version (0.1.36) is behind the latest release on PyPI (0.1.37): `pip install hubcap` gives newer code than these docs describe."
     ]
   }
 }

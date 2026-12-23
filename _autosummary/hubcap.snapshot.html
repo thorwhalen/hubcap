@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=2b6ce006"></script>
+    <script src="../_static/documentation_options.js?v=1c946a6c"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.35" />
+  <meta name="docsearch:version" content="0.1.36" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -510,7 +510,8 @@ how the tests run offline.</p></li>
 <code class="docutils literal notranslate"><span class="pre">raw/&lt;repo&gt;/&lt;kind&gt;/&lt;number&gt;.json</span></code>, <code class="docutils literal notranslate"><span class="pre">index.jsonl</span></code> and <code class="docutils literal notranslate"><span class="pre">raw.jsonl</span></code>.</p></li>
 <li><p><strong>state</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">MutableMapping</span></code></a>]</span>) – where the per-repo <code class="docutils literal notranslate"><span class="pre">updated_at</span></code> marks live; defaults to a
 <code class="docutils literal notranslate"><span class="pre">.state.json</span></code> entry inside <em>store</em>, so the folder is self-contained.</p></li>
-<li><p><strong>full</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – ignore the marks and refetch everything.</p></li>
+<li><p><strong>full</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – ignore the marks and refetch everything. This also repairs a snapshot
+whose index lacks items.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
@@ -520,8 +521,9 @@ how the tests run offline.</p></li>
 <dd class="field-odd"><p>counts of items written per kind.</p>
 </dd>
 </dl>
-<p>The state mark is advanced only after a repo’s items were all written, so a crash
-re-fetches (idempotently overwriting) rather than skipping.</p>
+<p>The state mark is advanced only after a repo’s items were all written and indexed, so
+a crash re-fetches (idempotently overwriting) rather than skipping. <code class="docutils literal notranslate"><span class="pre">raw.jsonl</span></code> is
+made from the index at the end of a run, so the next complete run brings it up to date.</p>
 </dd></dl>
 
 </section>

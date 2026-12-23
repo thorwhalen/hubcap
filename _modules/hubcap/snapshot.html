@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=2b6ce006"></script>
+    <script src="../../_static/documentation_options.js?v=1c946a6c"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.35" />
+  <meta name="docsearch:version" content="0.1.36" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -967,9 +967,10 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_default_store</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextFiles</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextFiles</span><span class="p">,</span> <span class="n">mk_dirs_if_missing</span>
 
-    <span class="k">return</span> <span class="n">TextFiles</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="c1"># atomic: a run killed while it saves the index leaves the previous one whole</span>
+    <span class="k">return</span> <span class="n">mk_dirs_if_missing</span><span class="p">(</span><span class="n">TextFiles</span><span class="p">(</span><span class="n">root</span><span class="p">,</span> <span class="n">atomic</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
 
 
 <div class="viewcode-block" id="snapshot_github">
@@ -991,11 +992,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        ``raw/&lt;repo&gt;/&lt;kind&gt;/&lt;number&gt;.json``, ``index.jsonl`` and ``raw.jsonl``.</span>
 <span class="sd">    :param state: where the per-repo ``updated_at`` marks live; defaults to a</span>
 <span class="sd">        ``.state.json`` entry inside *store*, so the folder is self-contained.</span>
-<span class="sd">    :param full: ignore the marks and refetch everything.</span>
+<span class="sd">    :param full: ignore the marks and refetch everything. This also repairs a snapshot</span>
+<span class="sd">        whose index lacks items.</span>
 <span class="sd">    :return: counts of items written per kind.</span>
 
-<span class="sd">    The state mark is advanced only after a repo's items were all written, so a crash</span>
-<span class="sd">    re-fetches (idempotently overwriting) rather than skipping.</span>
+<span class="sd">    The state mark is advanced only after a repo's items were all written and indexed, so</span>
+<span class="sd">    a crash re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is</span>
+<span class="sd">    made from the index at the end of a run, so the next complete run brings it up to date.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">store</span> <span class="o">=</span> <span class="n">_default_store</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
@@ -1019,8 +1022,12 @@ window.runMermaid = runMermaid;</script>
         <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">target</span> <span class="k">else</span> <span class="n">client</span><span class="o">.</span><span class="n">repos</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
         <span class="n">repos</span> <span class="o">+=</span> <span class="nb">map</span><span class="p">(</span><span class="n">ensure_full_name</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="nf">save_index</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">store</span><span class="p">[</span><span class="n">INDEX_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+
     <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">repos</span><span class="p">:</span>
         <span class="n">repo_marks</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="n">n_written</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
 
         <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
@@ -1054,9 +1061,11 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">_item_updated</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
                 <span class="n">write</span><span class="p">(</span><span class="s2">"discussions"</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
             <span class="n">repo_marks</span><span class="p">[</span><span class="s2">"discussions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">newest</span>
+        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">&gt;</span> <span class="n">n_written</span><span class="p">:</span>
+            <span class="n">save_index</span><span class="p">()</span>  <span class="c1"># before the mark: a marked item is not fetched again</span>
         <span class="n">state</span><span class="p">[</span><span class="n">state_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">marks</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-    <span class="n">store</span><span class="p">[</span><span class="n">INDEX_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">save_index</span><span class="p">()</span>
     <span class="n">store</span><span class="p">[</span><span class="n">RAW_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
         <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">index</span> <span class="k">if</span> <span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span> <span class="ow">in</span> <span class="n">store</span>
     <span class="p">)</span>
