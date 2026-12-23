@@ -94,3 +94,35 @@ def test_items_of_a_run_that_stopped_halfway_are_indexed(own_state):
     keys = [json.loads(line)["key"] for line in store["index.jsonl"].splitlines()]
     assert {k.split("/")[1] for k in keys} == {"a", "b"} and len(keys) == 6
     assert len(store["raw.jsonl"].splitlines()) == 6
+
+
+def test_an_item_is_indexed_before_its_repository_is_marked():
+    class FailingOnce(dict):
+        failed = False
+
+        def __setitem__(self, key, value):
+            if key == "index.jsonl" and not self.failed:
+                self.failed = True
+                raise OSError("disk full")
+            super().__setitem__(key, value)
+
+    store = FailingOnce()
+    with pytest.raises(OSError, match="disk full"):
+        snapshot_github(["org/a"], store=store, client=FakeClient())
+    snapshot_github(["org/a"], store=store, client=FakeClient())
+    assert len(store["index.jsonl"].splitlines()) == 3
+
+
+def test_a_folder_keeps_the_previous_file_when_a_write_fails(tmp_path, monkeypatch):
+    from hubcap.snapshot import _default_store
+
+    store = _default_store(str(tmp_path / "s"))
+    store["a/index.jsonl"] = "before"
+
+    def no_replace(*args, **kwargs):
+        raise OSError("killed")
+
+    monkeypatch.setattr("os.replace", no_replace)
+    with pytest.raises(OSError):
+        store["a/index.jsonl"] = "after"
+    assert (tmp_path / "s" / "a" / "index.jsonl").read_text() == "before"

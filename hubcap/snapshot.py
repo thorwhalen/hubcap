@@ -248,7 +248,8 @@ def _item_updated(item: dict) -> str:
 def _default_store(root: str) -> MutableMapping:
     from dol import TextFiles, mk_dirs_if_missing
 
-    return mk_dirs_if_missing(TextFiles(root))
+    # atomic: a run killed while it saves the index leaves the previous one whole
+    return mk_dirs_if_missing(TextFiles(root, atomic=True))
 
 
 def snapshot_github(
@@ -268,7 +269,8 @@ def snapshot_github(
         ``raw/<repo>/<kind>/<number>.json``, ``index.jsonl`` and ``raw.jsonl``.
     :param state: where the per-repo ``updated_at`` marks live; defaults to a
         ``.state.json`` entry inside *store*, so the folder is self-contained.
-    :param full: ignore the marks and refetch everything.
+    :param full: ignore the marks and refetch everything. This also repairs a snapshot
+        whose index lacks items.
     :return: counts of items written per kind.
 
     The state mark is advanced only after a repo's items were all written and indexed, so
