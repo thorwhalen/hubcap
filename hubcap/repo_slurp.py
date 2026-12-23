@@ -9,9 +9,11 @@
 #  take care of caching what it clones (or in the case of discussions, downloads)
 
 import os
+from pathlib import Path
 from typing import Union, Literal
 from collections.abc import Mapping
 from hubcap.util import (
+    ensure_folder_to_clone_into,
     ensure_github_url,
     git_clone,
     git_wiki_clone,
@@ -280,6 +282,11 @@ def _is_local_git_repo(repo: str):
     return os.path.isdir(repo) and os.path.isdir(os.path.join(repo, ".git"))
 
 
+def _is_within(path: DirPathString, folder: DirPathString) -> bool:
+    """Whether path is folder or something in it, once links are followed."""
+    return Path(path).resolve().is_relative_to(Path(folder).resolve())
+
+
 def ensure_repo_folder(
     repo: str, clone_func=git_clone, local_folder: DirPathString | None = None
 ) -> DirPathString:
@@ -295,21 +302,19 @@ def ensure_repo_folder(
     if os.path.isdir(repo):
         return repo
     elif "github" in repo:  # Check if it looks like a GitHub URL
+        # Parse the URL to extract branch and path information
+        from hubcap.util import parse_github_url
+
+        url_parts = parse_github_url(repo)
+        branch = url_parts.get("branch")
+        path = url_parts.get("path")
+        local_folder = ensure_folder_to_clone_into(local_folder)
+
         try:
-            # Parse the URL to extract branch and path information
-            from hubcap.util import parse_github_url
-
-            url_parts = parse_github_url(repo)
-            branch = url_parts.get("branch")
-            path = url_parts.get("path")
-
             # Build the base repo URL for cloning
-            base_repo_url = (
-                f"https://github.com/{url_parts['username']}/{url_parts['repository']}"
+            base_repo_url = ensure_github_url(
+                f"{url_parts['username']}/{url_parts['repository']}"
             )
-
-            if local_folder is None:
-                local_folder = tempfile.mkdtemp()
 
             # Clone with branch if specified
             if branch:
@@ -320,17 +325,19 @@ def ensure_repo_folder(
             # If a path was specified, return the subfolder
             if path:
                 subfolder = os.path.join(local_folder, path)
-                if not os.path.isdir(subfolder):
+                if not os.path.isdir(subfolder) or not _is_within(
+                    subfolder, local_folder
+                ):
                     raise ResourceNotFound(
                         f"Path '{path}' not found in cloned repository at {local_folder}"
                     )
                 return subfolder
 
             return local_folder
-        except CalledProcessError:
+        except (CalledProcessError, FileNotFoundError, ValueError) as e:
             raise ResourceNotFound(
                 f"Couldn't find a (or error cloning with {clone_func}) a resource at {repo}"
-            )
+            ) from e
     else:
         raise ResourceNotFound(f"Couldn't find a local git repo at {repo}")
 
@@ -480,7 +487,6 @@ def github_repo_mapping(
     """
     # repo = ensure_github_url(repo)
 
-    # subprocess.check_call(clone_command, shell=True)
     if kind == "discussions":
         return discussions_mapping(repo)
     elif kind == "wiki":

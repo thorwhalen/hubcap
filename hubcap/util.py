@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 from operator import attrgetter
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 
@@ -415,10 +416,15 @@ path_sep = os.path.sep
 
 
 def ensure_folder_to_clone_into(folder_to_clone_into: str = None):
-    """Return a folder to clone into. If not provided, create a temporary folder."""
+    """Return a folder to clone into. If not provided, create a temporary folder.
+
+    A leading ``~`` is expanded. A name git would read as an option is refused.
+    """
     if folder_to_clone_into is None:
-        folder_to_clone_into = tempfile.mkdtemp()
-    return folder_to_clone_into
+        return tempfile.mkdtemp()
+    folder = os.path.expanduser(folder_to_clone_into)
+    _ensure_not_an_option(folder, "folder")
+    return type(folder_to_clone_into)(folder)  # a Path stays a Path
 
 
 def ensure_slash_suffix(s: str):
@@ -469,6 +475,21 @@ def ensure_url_suffix(url: str | Repository) -> str:
     return url.split("github.com/")[-1].strip("/")
 
 
+# What may come before ``user/repo`` in a reference to a GitHub repository
+_github_prefix_p = re.compile(
+    r"[A-Za-z0-9_-]+@github\.com:"  # SSH: git@github.com:
+    r"|(?:"
+    r"(?:(?:(?:git\+)?(?:https?|ssh)|git):)?//(?:[^/@\s]+@)?"  # scheme, user:token
+    r"|git@"
+    r")?(?:www\.)?(?:github\.com/)+",
+    re.IGNORECASE,
+)
+_github_full_name_p = re.compile(
+    r"[A-Za-z0-9_][A-Za-z0-9_.-]*"  # user or organization
+    r"/(?!\.{1,2}$)[A-Za-z0-9_.][A-Za-z0-9_.-]*"  # repository
+)
+
+
 def ensure_full_name(repo: RepoSpec) -> str:
     """Ensure we have a full name (user/repo string)
 
@@ -485,16 +506,23 @@ def ensure_full_name(repo: RepoSpec) -> str:
     'thorwhalen/hubcap'
     >>> ensure_full_name('git@github.com:thorwhalen/hubcap.git')
     'thorwhalen/hubcap'
+
+    Anything else is refused: another host or scheme, or a name GitHub doesn't allow.
+
+    >>> ensure_full_name('https://example.com/thorwhalen/hubcap')
+    Traceback (most recent call last):
+      ...
+    ValueError: Couldn't (safely) parse 'https://example.com/thorwhalen/hubcap' as a repo full name
     """
-    if isinstance(repo, str):
-        repo = repo.strip().removeprefix("git@github.com:")
-        repo = repo.rstrip("/").removesuffix(".git")
-    suffix = ensure_url_suffix(repo)
-    slash_seperated = suffix.strip("/").split("/")
-    if len(slash_seperated) == 2:
-        return suffix.strip("/")
-    else:
-        raise ValueError(f"Couldn't (safely) parse {repo} as a repo full name")
+    if isinstance(repo, Repository):
+        return repo.full_name
+    full_name = repo.strip()
+    if prefix := _github_prefix_p.match(full_name):
+        full_name = full_name[prefix.end() :]
+    full_name = full_name.strip("/").removesuffix(".git")
+    if not _github_full_name_p.fullmatch(full_name):
+        raise ValueError(f"Couldn't (safely) parse {repo!r} as a repo full name")
+    return full_name
 
 
 def ensure_github_url(user_repo_str: str, prefix="https://github.com/") -> str:
@@ -549,7 +577,12 @@ def _build_git_command(
     command: str = DFLT_GIT_COMMAND,
     work_tree=None,
     git_dir=None,
-):
+) -> list[str]:
+    """Make the argument list of a git command given as a string.
+
+    >>> _build_git_command('commit -m "two words"')
+    ['git', 'commit', '-m', 'two words']
+    """
     if command.startswith("git "):
         warn(
             "You don't need to start your command with 'git '. I know it's a git command. Removing that prefix"
@@ -566,15 +599,13 @@ def _build_git_command(
             warn(f"git_dir doesn't end with `.git`: {git_dir}")
 
     # Commands that should not include --work-tree or --git-dir
-    full_command = f"git"
+    full_command = ["git"]
     if work_tree is not None:
-        full_command += f' --work-tree="{work_tree}"'
+        full_command.append(f"--work-tree={work_tree}")
     if git_dir is not None:
-        full_command += f' --git-dir="{git_dir}"'
+        full_command.append(f"--git-dir={git_dir}")
 
-    full_command += f" {command}"
-
-    return full_command
+    return full_command + shlex.split(command)
 
 
 def git(
@@ -585,6 +616,10 @@ def git(
     suppress_errors=False,
 ):
     """Launch git commands.
+
+    The command is split into arguments as a shell would (quotes and backslashes), but
+    there is no shell: no pipes, no ``&&``, no expansion of ``~``, ``*`` or variables.
+    Use ``shlex.join`` to make the command from a list of arguments.
 
     :param command: git command (e.g. 'status', 'branch', 'commit -m "blah"', 'push', etc.)
     :param work_tree: The work_tree directory (i.e. where the project is)
@@ -597,17 +632,41 @@ def git(
     git --git-dir=/path/to/my/directory/.git/ --work-tree=/path/to/my/directory/ add myFile
     git --git-dir=/path/to/my/directory/.git/ --work-tree=/path/to/my/directory/ commit -m 'something'
     """
-    command_str = _build_git_command(command, work_tree, git_dir)
+    args = _build_git_command(command, work_tree, git_dir)
     try:
-        r = subprocess.check_output(command_str, shell=True)
+        r = subprocess.check_output(args)
         if isinstance(r, bytes):
             r = r.decode()
         return r.strip()
-    except subprocess.CalledProcessError as e:
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
         if suppress_errors:
             return ""
         else:
             raise e
+
+
+def _ensure_not_an_option(value: str, kind: str) -> str:
+    """Return value, unless git would read it as an option."""
+    if value.startswith("-"):
+        raise ValueError(f"A {kind} can't start with a dash: {value!r}")
+    return value
+
+
+def _clone_command(
+    url: str, folder: str | os.PathLike, branch: str | None = None
+) -> str:
+    """The ``git`` command (string) to clone url into folder.
+
+    Links in the repository become small text files holding the link's target, so that
+    reading the clone never reads a file outside it.
+
+    >>> _clone_command('https://github.com/o/r', 'my folder', 'dev')
+    "clone --config core.symlinks=false --branch dev -- https://github.com/o/r 'my folder'"
+    """
+    options = ["--config", "core.symlinks=false"]
+    if branch:
+        options += ["--branch", _ensure_not_an_option(branch, "branch")]
+    return shlex.join(["clone", *options, "--", url, os.fspath(folder)])
 
 
 def _prep_git_clone_args(repo, clone_to_folder=None, branch=None):
@@ -621,6 +680,8 @@ def _prep_git_clone_args(repo, clone_to_folder=None, branch=None):
 def git_clone(repo, clone_to_folder=None, branch=None):
     """Clone a GitHub repository, optionally specifying a branch.
 
+    Links in the repository are written as text files, not as links.
+
     Args:
         repo: Repository URL or identifier
         clone_to_folder: Local folder to clone into (creates temp folder if None)
@@ -632,10 +693,7 @@ def git_clone(repo, clone_to_folder=None, branch=None):
     repo_url, clone_to_folder, branch = _prep_git_clone_args(
         repo, clone_to_folder, branch
     )
-    if branch:
-        git(f"clone --branch {branch} {repo_url} {clone_to_folder}")
-    else:
-        git(f"clone {repo_url} {clone_to_folder}")
+    git(_clone_command(repo_url, clone_to_folder, branch))
     return clone_to_folder
 
 
@@ -643,7 +701,7 @@ def git_wiki_clone(repo, clone_to_folder=None, *, suppress_errors=False):
     repo_url, clone_to_folder, _ = _prep_git_clone_args(repo, clone_to_folder)
     try:
         git(
-            f"clone {repo_url}.wiki.git {clone_to_folder}",
+            _clone_command(f"{repo_url}.wiki.git", clone_to_folder),
             suppress_errors=suppress_errors,
         )
     except subprocess.CalledProcessError as e:
