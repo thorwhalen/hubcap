@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 9.040153503417969,
-  "commit_message": "Merge fa31523095ef425e699201a56b03d9e835b111a5 into 372733794953a62e098e972daf4fb563e2a7eff4",
-  "commit_sha": "95f3671a615f6ff77f2b0ca2a7a2082bdf9cd44a",
+  "collection_duration_seconds": 9.347026824951172,
+  "commit_message": "test: a key has backslashes on Windows; leave peeled tags out",
+  "commit_sha": "fa31523095ef425e699201a56b03d9e835b111a5",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T14:10:52.768435Z",
+  "timestamp": "2026-12-23T14:10:54.858526Z",
   "workflow_status": {}
 }
