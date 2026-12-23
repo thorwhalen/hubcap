@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 8.106567144393921,
-  "commit_message": "ensure_full_name: understand a clone URL's .git suffix and the SSH form (#24) (#25)\n\ngit_wiki_clone of 'https://github.com/o/r.git' cloned 'r.git.wiki.git', and\n'git@github.com:o/r.git' became 'https://github.com/git@github.com:o/r.git'.\n\nCloses #24",
-  "commit_sha": "5cba53f15f2af88e198fdc8cc86ab972266a2c34",
+  "collection_duration_seconds": 6.661314249038696,
+  "commit_message": "git runs with an argument list",
+  "commit_sha": "7a3eb2e340314947e257e9798e108c58aad521ba",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,19 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 45421,
-      "comment_lines_ratio": 0.05819169012262008,
-      "docs_lines": 165568,
-      "empty_lines": 112130,
-      "empty_lines_ratio": 0.14365677139317473,
-      "files_analyzed": 1598,
-      "function_lines": 486816,
-      "function_lines_ratio": 0.6236904915949323,
-      "mean_lines_per_function": 19.20302946629324,
-      "num_classes": 3491,
-      "num_functions": 25351,
-      "pypi_version": "0.1.32",
-      "total_lines": 780541
+      "comment_lines": 45782,
+      "comment_lines_ratio": 0.0582960669063942,
+      "docs_lines": 166574,
+      "empty_lines": 112824,
+      "empty_lines_ratio": 0.1436633491906649,
+      "files_analyzed": 1606,
+      "function_lines": 489984,
+      "function_lines_ratio": 0.623916387380688,
+      "mean_lines_per_function": 19.154964816262705,
+      "num_classes": 3507,
+      "num_functions": 25580,
+      "pypi_version": "0.1.33",
+      "total_lines": 785336
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -34,14 +34,14 @@
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-11-23T21:23:48Z",
+      "last_success_timestamp": "2026-11-23T21:28:34Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/45268932960",
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/45269919201",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-11-23T21:26:58.665753Z",
+  "timestamp": "2026-12-23T01:47:15.971192Z",
   "workflow_status": {}
 }
