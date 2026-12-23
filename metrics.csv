@@ -1,28 +1,26 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T10:01:03.690972Z
-commit_sha,bf8cb586fbaba684e9fd834c98537c3aa41b8bda
-commit_message,fix: a snapshot creates its folders and indexes a run that stopped halfway
+timestamp,2026-12-23T10:01:11.442239Z
+commit_sha,71d9dd976f2f4b96addad0f508cfebbfa48b7feb
+commit_message,Merge 1c1cc8f9b47d658c41dca041a685014551037139 into b9c392396e1b9223373c04b45d77a99087db5824
 python_version,3.10
-metrics.umpyre_stats.num_functions,33663
-metrics.umpyre_stats.num_classes,4949
-metrics.umpyre_stats.total_lines,970223
-metrics.umpyre_stats.empty_lines,144204
-metrics.umpyre_stats.comment_lines,57951
-metrics.umpyre_stats.docs_lines,230117
-metrics.umpyre_stats.function_lines,636794
-metrics.umpyre_stats.empty_lines_ratio,0.14862974800638615
-metrics.umpyre_stats.comment_lines_ratio,0.05972956732627448
-metrics.umpyre_stats.function_lines_ratio,0.6563377697704549
-metrics.umpyre_stats.mean_lines_per_function,18.916733505629328
-metrics.umpyre_stats.files_analyzed,2072
+metrics.umpyre_stats.num_functions,34587
+metrics.umpyre_stats.num_classes,5141
+metrics.umpyre_stats.total_lines,958028
+metrics.umpyre_stats.empty_lines,142760
+metrics.umpyre_stats.comment_lines,56900
+metrics.umpyre_stats.docs_lines,192747
+metrics.umpyre_stats.function_lines,611965
+metrics.umpyre_stats.empty_lines_ratio,0.14901443381613064
+metrics.umpyre_stats.comment_lines_ratio,0.05939283611752475
+metrics.umpyre_stats.function_lines_ratio,0.6387756934035331
+metrics.umpyre_stats.mean_lines_per_function,17.693497556885536
+metrics.umpyre_stats.files_analyzed,2168
 metrics.umpyre_stats.pypi_version,0.1.35
-metrics.umpyre_stats.errors,"['mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)', '_dtype_like.py: invalid syntax (_dtype_like.py, line 21)', '_array_like.py: invalid syntax (_array_like.py, line 15)', '_shape.py: invalid syntax (_shape.py, line 4)', '_scalars.py: invalid syntax (_scalars.py, line 7)', '_char_codes.py: invalid syntax (_char_codes.py, line 3)', '_nbit.py: invalid syntax (_nbit.py, line 6)']"
-metrics.umpyre_stats.total_errors,7
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T10:00:49Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T10:01:05Z
 metrics.workflow_status.recent_failure_count,2
-metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51303867562
+metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51303895980
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -38,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,6.883277416229248
+collection_duration_seconds,8.556854248046875
