@@ -1,8 +1,8 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T13:42:17.075139Z
-commit_sha,311c6a64c28dd7d7e9c77f6d45c7f240c5455a2a
-commit_message,"fix: the text export reads branches with slashes, paths, repository objects and code fences"
+timestamp,2026-12-23T13:42:20.666633Z
+commit_sha,e0c974ecae36c175c55ff3df2c6727336437f060
+commit_message,Merge 311c6a64c28dd7d7e9c77f6d45c7f240c5455a2a into 372733794953a62e098e972daf4fb563e2a7eff4
 python_version,3.10
 metrics.umpyre_stats.num_functions,34595
 metrics.umpyre_stats.num_classes,5142
@@ -33,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,8.062167167663574
+collection_duration_seconds,9.170552015304565
