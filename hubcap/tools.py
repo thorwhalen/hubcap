@@ -258,12 +258,13 @@ def notebook_to_markdown(
         resource_dir.mkdir(parents=True, exist_ok=True)
 
         output_filename = _ensure_plain_path_in(output_dir, f"{notebook_path.stem}.md")
+        outputs = resources.get("outputs", {})
+        if len({name.casefold() for name in outputs}) < len(outputs):
+            raise ValueError("Two files the notebook names differ only by letter case")
         contents = {
             _ensure_plain_path_in(resource_dir, filename): content
-            for filename, content in resources.get("outputs", {}).items()
+            for filename, content in outputs.items()
         }
-        if len({path.name.casefold() for path in contents}) < len(contents):
-            raise ValueError("Two files the notebook names differ only by letter case")
         for path, content in contents.items():
             path.write_bytes(content)
 
