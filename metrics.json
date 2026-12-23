@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 7.874509811401367,
-  "commit_message": "fix: files and folders of a branch are read from that branch",
-  "commit_sha": "80bdf9955fc79fbbdbbe597c4ef97f6eb75c36d4",
+  "collection_duration_seconds": 7.0307581424713135,
+  "commit_message": "fix: the text export formats each file once and accepts what it documents",
+  "commit_sha": "1c1cc8f9b47d658c41dca041a685014551037139",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,11 +11,11 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57952,
-      "comment_lines_ratio": 0.059730967402137874,
-      "docs_lines": 230116,
-      "empty_lines": 144203,
-      "empty_lines_ratio": 0.1486296364627707,
+      "comment_lines": 57949,
+      "comment_lines_ratio": 0.05972430496508722,
+      "docs_lines": 230137,
+      "empty_lines": 144214,
+      "empty_lines_ratio": 0.14863208884079257,
       "errors": [
         "_shape.py: invalid syntax (_shape.py, line 4)",
         "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
@@ -26,14 +26,14 @@
         "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
       ],
       "files_analyzed": 2072,
-      "function_lines": 636786,
-      "function_lines_ratio": 0.6563335831056352,
-      "mean_lines_per_function": 18.917057809993466,
+      "function_lines": 636846,
+      "function_lines_ratio": 0.6563561876787509,
+      "mean_lines_per_function": 18.91659240777045,
       "num_classes": 4949,
-      "num_functions": 33662,
+      "num_functions": 33666,
       "pypi_version": "0.1.35",
       "total_errors": 7,
-      "total_lines": 970217
+      "total_lines": 970275
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -52,6 +52,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T10:00:42.155542Z",
+  "timestamp": "2026-12-23T10:00:50.186906Z",
   "workflow_status": {}
 }

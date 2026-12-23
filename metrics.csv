@@ -1,20 +1,20 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T10:00:42.155542Z
-commit_sha,80bdf9955fc79fbbdbbe597c4ef97f6eb75c36d4
-commit_message,fix: files and folders of a branch are read from that branch
+timestamp,2026-12-23T10:00:50.186906Z
+commit_sha,1c1cc8f9b47d658c41dca041a685014551037139
+commit_message,fix: the text export formats each file once and accepts what it documents
 python_version,3.10
-metrics.umpyre_stats.num_functions,33662
+metrics.umpyre_stats.num_functions,33666
 metrics.umpyre_stats.num_classes,4949
-metrics.umpyre_stats.total_lines,970217
-metrics.umpyre_stats.empty_lines,144203
-metrics.umpyre_stats.comment_lines,57952
-metrics.umpyre_stats.docs_lines,230116
-metrics.umpyre_stats.function_lines,636786
-metrics.umpyre_stats.empty_lines_ratio,0.1486296364627707
-metrics.umpyre_stats.comment_lines_ratio,0.059730967402137874
-metrics.umpyre_stats.function_lines_ratio,0.6563335831056352
-metrics.umpyre_stats.mean_lines_per_function,18.917057809993466
+metrics.umpyre_stats.total_lines,970275
+metrics.umpyre_stats.empty_lines,144214
+metrics.umpyre_stats.comment_lines,57949
+metrics.umpyre_stats.docs_lines,230137
+metrics.umpyre_stats.function_lines,636846
+metrics.umpyre_stats.empty_lines_ratio,0.14863208884079257
+metrics.umpyre_stats.comment_lines_ratio,0.05972430496508722
+metrics.umpyre_stats.function_lines_ratio,0.6563561876787509
+metrics.umpyre_stats.mean_lines_per_function,18.91659240777045
 metrics.umpyre_stats.files_analyzed,2072
 metrics.umpyre_stats.pypi_version,0.1.35
 metrics.umpyre_stats.errors,"['_shape.py: invalid syntax (_shape.py, line 4)', '_dtype_like.py: invalid syntax (_dtype_like.py, line 21)', '_nbit.py: invalid syntax (_nbit.py, line 6)', '_char_codes.py: invalid syntax (_char_codes.py, line 3)', '_array_like.py: invalid syntax (_array_like.py, line 15)', '_scalars.py: invalid syntax (_scalars.py, line 7)', 'mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)']"
@@ -38,4 +38,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,7.874509811401367
+collection_duration_seconds,7.0307581424713135
