@@ -1,26 +1,26 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T10:12:15.933549Z
-commit_sha,96e8f4f92e6a25b07795e1c652efb90918d42a59
-commit_message,"review: atomic writes in the folder store, a test for index before mark"
+timestamp,2026-12-23T10:14:21.014970Z
+commit_sha,db702ba3cac2df7e293d8d2f4685bdebd68035bb
+commit_message,Merge 209be19c9f261123f0f6bc5ca02e77d283c23bb5 into e48bf6031cbb4b9a483a5aee373084b4a565daad
 python_version,3.10
-metrics.umpyre_stats.num_functions,34584
-metrics.umpyre_stats.num_classes,5141
-metrics.umpyre_stats.total_lines,957978
-metrics.umpyre_stats.empty_lines,142750
+metrics.umpyre_stats.num_functions,34586
+metrics.umpyre_stats.num_classes,5142
+metrics.umpyre_stats.total_lines,958046
+metrics.umpyre_stats.empty_lines,142761
 metrics.umpyre_stats.comment_lines,56903
-metrics.umpyre_stats.docs_lines,192728
-metrics.umpyre_stats.function_lines,611915
-metrics.umpyre_stats.empty_lines_ratio,0.1490117727129433
-metrics.umpyre_stats.comment_lines_ratio,0.05939906761950692
-metrics.umpyre_stats.function_lines_ratio,0.6387568399274305
-metrics.umpyre_stats.mean_lines_per_function,17.693586629655332
+metrics.umpyre_stats.docs_lines,192752
+metrics.umpyre_stats.function_lines,611980
+metrics.umpyre_stats.empty_lines_ratio,0.14901267788811812
+metrics.umpyre_stats.comment_lines_ratio,0.05939485160420272
+metrics.umpyre_stats.function_lines_ratio,0.6387793487995357
+metrics.umpyre_stats.mean_lines_per_function,17.6944428381426
 metrics.umpyre_stats.files_analyzed,2168
-metrics.umpyre_stats.pypi_version,0.1.35
+metrics.umpyre_stats.pypi_version,0.1.36
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T10:10:50Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T10:12:15Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51306047470
+metrics.workflow_status.run_url,https://github.com/thorwhalen/hubcap/actions/runs/51306093705
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -36,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,10.244431495666504
+collection_duration_seconds,6.225143194198608
