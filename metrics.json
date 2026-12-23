@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 6.222026348114014,
+  "collection_duration_seconds": 6.363008975982666,
   "commit_message": "fix: count names that differ only by case before they become paths",
   "commit_sha": "56a175949411c4968b2e62125cde227a2011fe79",
   "metrics": {
@@ -11,29 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57951,
-      "comment_lines_ratio": 0.05972999826842682,
-      "docs_lines": 230116,
-      "empty_lines": 144203,
-      "empty_lines_ratio": 0.1486297896550871,
-      "errors": [
-        "_shape.py: invalid syntax (_shape.py, line 4)",
-        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
-        "_nbit.py: invalid syntax (_nbit.py, line 6)",
-        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
-        "_array_like.py: invalid syntax (_array_like.py, line 15)",
-        "_scalars.py: invalid syntax (_scalars.py, line 7)",
-        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
-      ],
-      "files_analyzed": 2072,
-      "function_lines": 636785,
-      "function_lines_ratio": 0.6563332288892371,
-      "mean_lines_per_function": 18.917028102905352,
-      "num_classes": 4949,
-      "num_functions": 33662,
+      "comment_lines": 56902,
+      "comment_lines_ratio": 0.05939858179126882,
+      "docs_lines": 192726,
+      "empty_lines": 142749,
+      "empty_lines_ratio": 0.14901212878496067,
+      "files_analyzed": 2168,
+      "function_lines": 611904,
+      "function_lines_ratio": 0.6387513583424933,
+      "mean_lines_per_function": 17.693780181013793,
+      "num_classes": 5141,
+      "num_functions": 34583,
       "pypi_version": "0.1.34",
-      "total_errors": 7,
-      "total_lines": 970216
+      "total_lines": 957969
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -52,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T03:02:00.254337Z",
+  "timestamp": "2026-12-23T03:02:05.999995Z",
   "workflow_status": {}
 }
