@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 9.170552015304565,
+  "collection_duration_seconds": 5.843274831771851,
   "commit_message": "Merge 311c6a64c28dd7d7e9c77f6d45c7f240c5455a2a into 372733794953a62e098e972daf4fb563e2a7eff4",
   "commit_sha": "e0c974ecae36c175c55ff3df2c6727336437f060",
   "metrics": {
@@ -11,19 +11,29 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 56912,
-      "comment_lines_ratio": 0.0593951942825655,
-      "docs_lines": 192790,
-      "empty_lines": 142787,
-      "empty_lines_ratio": 0.149017107218595,
-      "files_analyzed": 2168,
-      "function_lines": 612093,
-      "function_lines_ratio": 0.6387999482358442,
-      "mean_lines_per_function": 17.693105940164763,
-      "num_classes": 5142,
-      "num_functions": 34595,
+      "comment_lines": 57961,
+      "comment_lines_ratio": 0.05972657735313606,
+      "docs_lines": 230180,
+      "empty_lines": 144241,
+      "empty_lines_ratio": 0.14863479311940267,
+      "errors": [
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)"
+      ],
+      "files_analyzed": 2072,
+      "function_lines": 636974,
+      "function_lines_ratio": 0.6563771653859748,
+      "mean_lines_per_function": 18.91589950703807,
+      "num_classes": 4950,
+      "num_functions": 33674,
       "pypi_version": "0.1.39",
-      "total_lines": 958192
+      "total_errors": 7,
+      "total_lines": 970439
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +52,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T13:42:20.666633Z",
+  "timestamp": "2026-12-23T13:42:26.043976Z",
   "workflow_status": {}
 }

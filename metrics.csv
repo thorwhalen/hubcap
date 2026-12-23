@@ -1,22 +1,24 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T13:42:20.666633Z
+timestamp,2026-12-23T13:42:26.043976Z
 commit_sha,e0c974ecae36c175c55ff3df2c6727336437f060
 commit_message,Merge 311c6a64c28dd7d7e9c77f6d45c7f240c5455a2a into 372733794953a62e098e972daf4fb563e2a7eff4
 python_version,3.10
-metrics.umpyre_stats.num_functions,34595
-metrics.umpyre_stats.num_classes,5142
-metrics.umpyre_stats.total_lines,958192
-metrics.umpyre_stats.empty_lines,142787
-metrics.umpyre_stats.comment_lines,56912
-metrics.umpyre_stats.docs_lines,192790
-metrics.umpyre_stats.function_lines,612093
-metrics.umpyre_stats.empty_lines_ratio,0.149017107218595
-metrics.umpyre_stats.comment_lines_ratio,0.0593951942825655
-metrics.umpyre_stats.function_lines_ratio,0.6387999482358442
-metrics.umpyre_stats.mean_lines_per_function,17.693105940164763
-metrics.umpyre_stats.files_analyzed,2168
+metrics.umpyre_stats.num_functions,33674
+metrics.umpyre_stats.num_classes,4950
+metrics.umpyre_stats.total_lines,970439
+metrics.umpyre_stats.empty_lines,144241
+metrics.umpyre_stats.comment_lines,57961
+metrics.umpyre_stats.docs_lines,230180
+metrics.umpyre_stats.function_lines,636974
+metrics.umpyre_stats.empty_lines_ratio,0.14863479311940267
+metrics.umpyre_stats.comment_lines_ratio,0.05972657735313606
+metrics.umpyre_stats.function_lines_ratio,0.6563771653859748
+metrics.umpyre_stats.mean_lines_per_function,18.91589950703807
+metrics.umpyre_stats.files_analyzed,2072
 metrics.umpyre_stats.pypi_version,0.1.39
+metrics.umpyre_stats.errors,"['mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)', '_dtype_like.py: invalid syntax (_dtype_like.py, line 21)', '_array_like.py: invalid syntax (_array_like.py, line 15)', '_shape.py: invalid syntax (_shape.py, line 4)', '_scalars.py: invalid syntax (_scalars.py, line 7)', '_char_codes.py: invalid syntax (_char_codes.py, line 3)', '_nbit.py: invalid syntax (_nbit.py, line 6)']"
+metrics.umpyre_stats.total_errors,7
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-23T13:05:34Z
 metrics.workflow_status.recent_failure_count,0
@@ -33,4 +35,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,9.170552015304565
+collection_duration_seconds,5.843274831771851
