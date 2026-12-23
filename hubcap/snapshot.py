@@ -246,9 +246,10 @@ def _item_updated(item: dict) -> str:
 
 
 def _default_store(root: str) -> MutableMapping:
-    from dol import TextFiles
+    from dol import TextFiles, mk_dirs_if_missing
 
-    return TextFiles(root)
+    # atomic: a run killed while it saves the index leaves the previous one whole
+    return mk_dirs_if_missing(TextFiles(root, atomic=True))
 
 
 def snapshot_github(
@@ -268,11 +269,13 @@ def snapshot_github(
         ``raw/<repo>/<kind>/<number>.json``, ``index.jsonl`` and ``raw.jsonl``.
     :param state: where the per-repo ``updated_at`` marks live; defaults to a
         ``.state.json`` entry inside *store*, so the folder is self-contained.
-    :param full: ignore the marks and refetch everything.
+    :param full: ignore the marks and refetch everything. This also repairs a snapshot
+        whose index lacks items.
     :return: counts of items written per kind.
 
-    The state mark is advanced only after a repo's items were all written, so a crash
-    re-fetches (idempotently overwriting) rather than skipping.
+    The state mark is advanced only after a repo's items were all written and indexed, so
+    a crash re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is
+    made from the index at the end of a run, so the next complete run brings it up to date.
     """
     if isinstance(store, str):
         store = _default_store(store)
@@ -296,8 +299,12 @@ def snapshot_github(
         names = [target] if "/" in target else client.repos(target)
         repos += map(ensure_full_name, names)
 
+    def save_index() -> None:
+        store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
+
     for repo in repos:
         repo_marks = marks.setdefault(repo, {})
+        n_written = sum(counts.values())
 
         def write(kind: str, item: dict) -> None:
             key = f"{repo}/{kind}/{item['number']}"
@@ -331,9 +338,11 @@ def snapshot_github(
                 newest = max(newest, _item_updated(d))
                 write("discussions", d)
             repo_marks["discussions"] = newest
+        if sum(counts.values()) > n_written:
+            save_index()  # before the mark: a marked item is not fetched again
         state[state_key] = json.dumps(marks, sort_keys=True)
 
-    store[INDEX_KEY] = "".join(json.dumps(e) + "\n" for e in index.values())
+    save_index()
     store[RAW_KEY] = "".join(
         store[f"raw/{key}.json"] + "\n" for key in index if f"raw/{key}.json" in store
     )
