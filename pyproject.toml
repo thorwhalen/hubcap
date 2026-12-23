@@ -18,6 +18,9 @@ text = "Apache-2.0"
 [project.urls]
 Homepage = "https://github.com/thorwhalen/hubcap"
 
+[project.optional-dependencies]
+dev = ["nbconvert"]  # hubcap.tools.notebook_to_markdown and its tests
+
 [tool.ruff]
 line-length = 88
 target-version = "py310"

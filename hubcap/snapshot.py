@@ -26,6 +26,8 @@ import json
 from collections.abc import Callable, Iterable, Iterator, MutableMapping
 from typing import Any, Optional, Protocol
 
+from hubcap.util import ensure_full_name
+
 KINDS = ("issues", "pulls", "discussions")
 INDEX_KEY = "index.jsonl"
 RAW_KEY = "raw.jsonl"
@@ -291,7 +293,8 @@ def snapshot_github(
 
     repos: list[str] = []
     for target in targets:
-        repos += [target] if "/" in target else list(client.repos(target))
+        names = [target] if "/" in target else client.repos(target)
+        repos += map(ensure_full_name, names)
 
     for repo in repos:
         repo_marks = marks.setdefault(repo, {})

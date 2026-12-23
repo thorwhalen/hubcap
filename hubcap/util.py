@@ -6,6 +6,7 @@ from functools import lru_cache
 from urllib.parse import urljoin
 from operator import attrgetter
 import os
+from pathlib import Path
 import re
 import shlex
 import subprocess
@@ -348,6 +349,30 @@ DFLT_RELATIVE_URL_PATTERN = (
 )
 
 
+def absolutize_urls(
+    markdown: str,
+    root_url: str,
+    *,
+    relative_url_pattern: str = DFLT_RELATIVE_URL_PATTERN,
+) -> str:
+    """Make the relative URLs of a markdown text absolute; the text is never a path.
+
+    >>> absolutize_urls('![](a/b.png) [c](https://x.com)', 'http://mysite.com/docs')
+    '![](http://mysite.com/docs/a/b.png) [c](https://x.com)'
+    """
+    if not root_url.endswith("/"):
+        root_url += "/"
+
+    def replacement(match):
+        prefix = match.group(1) or match.group(4)
+        relative_path = match.group(2) or match.group(5)
+        suffix = match.group(3) or match.group(6)
+        absolute_url = urljoin(root_url, relative_path)
+        return f"{prefix}{absolute_url}{suffix}"
+
+    return re.sub(relative_url_pattern, replacement, markdown)
+
+
 @enable_sourcing_from_file(write_output=True)
 def replace_relative_urls(
     markdown_str: str,
@@ -387,21 +412,9 @@ def replace_relative_urls(
         <img src="http://mysite.com/docs/path/to/image" width="320">
         <BLANKLINE>
     """
-    # Define a pattern to match markdown links and images with relative URLs
-    relative_url_pattern = re.compile(relative_url_pattern)
-
-    if not root_url.endswith("/"):
-        root_url += "/"
-
-    def replacement(match):
-        prefix = match.group(1) or match.group(4)
-        relative_path = match.group(2) or match.group(5)
-        suffix = match.group(3) or match.group(6)
-        absolute_url = urljoin(root_url, relative_path)
-        return f"{prefix}{absolute_url}{suffix}"
-
-    updated_markdown = relative_url_pattern.sub(replacement, markdown_str)
-    return updated_markdown
+    return absolutize_urls(
+        markdown_str, root_url, relative_url_pattern=relative_url_pattern
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -488,6 +501,15 @@ _github_full_name_p = re.compile(
     r"[A-Za-z0-9_][A-Za-z0-9_.-]*"  # user or organization
     r"/(?!\.{1,2}$)[A-Za-z0-9_.][A-Za-z0-9_.-]*"  # repository
 )
+
+
+def is_within(path: str | os.PathLike, folder: str | os.PathLike) -> bool:
+    """Whether path is folder or something in it, once links are followed.
+
+    >>> is_within('docs/images/a.png', 'docs'), is_within('docs/../a.png', 'docs')
+    (True, False)
+    """
+    return Path(path).resolve().is_relative_to(Path(folder).resolve())
 
 
 def ensure_full_name(repo: RepoSpec) -> str:

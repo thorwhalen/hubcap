@@ -9,7 +9,6 @@
 #  take care of caching what it clones (or in the case of discussions, downloads)
 
 import os
-from pathlib import Path
 from typing import Union, Literal
 from collections.abc import Mapping
 from hubcap.util import (
@@ -17,6 +16,7 @@ from hubcap.util import (
     ensure_github_url,
     git_clone,
     git_wiki_clone,
+    is_within,
 )
 from hubcap.base import RepoReader, ResourceNotFound, NotSet
 
@@ -282,11 +282,6 @@ def _is_local_git_repo(repo: str):
     return os.path.isdir(repo) and os.path.isdir(os.path.join(repo, ".git"))
 
 
-def _is_within(path: DirPathString, folder: DirPathString) -> bool:
-    """Whether path is folder or something in it, once links are followed."""
-    return Path(path).resolve().is_relative_to(Path(folder).resolve())
-
-
 def ensure_repo_folder(
     repo: str, clone_func=git_clone, local_folder: DirPathString | None = None
 ) -> DirPathString:
@@ -325,7 +320,7 @@ def ensure_repo_folder(
             # If a path was specified, return the subfolder
             if path:
                 subfolder = os.path.join(local_folder, path)
-                if not os.path.isdir(subfolder) or not _is_within(
+                if not os.path.isdir(subfolder) or not is_within(
                     subfolder, local_folder
                 ):
                     raise ResourceNotFound(
