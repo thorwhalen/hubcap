@@ -418,12 +418,15 @@ Each artifact type has its own subdirectory:
 You can customize the cache location with the `HUBCAP_DATA_FOLDER` environment variable.
 
 
-## github_repo_text_aggregate
+## A repository as one markdown text
 
 ```python
->>> owner_repo_files = github_repo_text_aggregate('thorwhalen/hubcap')  # doctest: +SKIP
->>> markdown_output = github_repo_text_aggregate(owner_repo_files)  # doctest: +SKIP
+>>> from hubcap import repo_text_aggregate, github_repo_markdown_of
+>>> markdown = repo_text_aggregate('thorwhalen/hubcap')  # doctest: +SKIP
+>>> markdown = github_repo_markdown_of.issues('thorwhalen/hubcap')  # doctest: +SKIP
 ```
+
+`repo_text_aggregate` joins the Python and markdown files, the wiki and the discussions; `kinds=` chooses among `files`, `wiki`, `discussions` and `issues` (the open ones). `github_repo_markdown_of` has one function per kind. The repository is `owner/repo`, a GitHub URL (with a branch and a folder if you want: `github.com/owner/repo/tree/dev/docs`) or, with `kinds='files'`, a local folder.
 
 
 # Recipes

@@ -129,6 +129,12 @@ def test_clone_into_a_path_object_or_a_home_folder(local_github, monkeypatch):
     assert (local_github / "h" / "README.md").is_file()
 
 
+def test_a_repository_by_its_name_alone(local_github):
+    folder = ensure_repo_folder("o/r")
+    assert os.path.isfile(os.path.join(folder, "README.md"))
+    assert "README.md" in wiki_mapping("o/r")
+
+
 def test_clone_a_branch(local_github):
     folder = util.git_clone("o/r", str(local_github / "b"), branch=BRANCH)
     assert util.git("rev-parse --abbrev-ref HEAD", work_tree=folder) == BRANCH

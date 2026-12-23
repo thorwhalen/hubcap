@@ -559,6 +559,37 @@ def ensure_github_url(user_repo_str: str, prefix="https://github.com/") -> str:
     return f"{prefix.strip('/')}/{user_repo_str.strip('/')}"
 
 
+def split_repo_reference(repo: RepoSpec) -> tuple[str, str | None, str | None]:
+    """The repository's URL, and the branch and path that the reference names (or None).
+
+    >>> split_repo_reference('thorwhalen/hubcap')
+    ('https://github.com/thorwhalen/hubcap', None, None)
+    >>> split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')
+    ('https://github.com/thorwhalen/hubcap', 'dev', 'docs')
+
+    An absolute path is not a repository, though it may have two parts:
+
+    >>> split_repo_reference('/home/me')
+    Traceback (most recent call last):
+      ...
+    ValueError: Not a reference to a GitHub repository: '/home/me'
+    """
+    if isinstance(repo, Repository):
+        return ensure_github_url(repo), None, None
+    reference = os.fspath(repo).strip()
+    prefix = _github_prefix_p.match(reference)
+    if reference.startswith("/") and not prefix:
+        raise ValueError(f"Not a reference to a GitHub repository: {repo!r}")
+    try:
+        return ensure_github_url(reference), None, None
+    except ValueError:  # there is more than the repository
+        if prefix:
+            reference = "https://github.com/" + reference[prefix.end() :]
+        parts = parse_github_url(reference)
+        full_name = f"{parts['username']}/{parts['repository']}"
+        return ensure_github_url(full_name), parts.get("branch"), parts.get("path")
+
+
 def ensure_repo_obj(repo: RepoSpec) -> Repository:
     """Ensure a Repository object.
 
