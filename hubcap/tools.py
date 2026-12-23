@@ -92,7 +92,7 @@ github_repo_markdown_of = SimpleNamespace(
     files=partial(repo_text_aggregate, kinds=["files"]),
     discussions=partial(repo_text_aggregate, kinds=["discussions"]),
     issues=partial(repo_text_aggregate, kinds=["issues"]),
-    wikis=partial(repo_text_aggregate, kinds=["wikis"]),
+    wikis=partial(repo_text_aggregate, kinds=["wiki"]),
 )
 github_repo_markdown_of.__doc__ = (
     "Holds functions to get markdown aggregate from GitHub repositories.\n\n"

@@ -9,14 +9,16 @@
 #  take care of caching what it clones (or in the case of discussions, downloads)
 
 import os
-from typing import Union, Literal
+from typing import Union, Literal, get_args
 from collections.abc import Mapping
 from hubcap.util import (
     ensure_folder_to_clone_into,
+    ensure_full_name,
     ensure_github_url,
     git_clone,
     git_wiki_clone,
     is_within,
+    parse_github_url,
 )
 from hubcap.base import RepoReader, ResourceNotFound, NotSet
 
@@ -31,11 +33,15 @@ KvToText = Callable[[KT, VT], str]
 
 
 def kv_to_python_aware_markdown(k, v) -> str:
-    """Puts .py content in a code block, and returns a markdown formatted string."""
+    r"""Puts .py content in a code block, and returns a markdown formatted string.
+
+    >>> kv_to_python_aware_markdown("a.py", "x = 1")
+    '## a.py\n\n```python\nx = 1\n```\n\n\n'
+    """
     if k.endswith(".py"):
         # if it's a python file, we'll put it in a code block
         v = f"```python\n{v}\n```\n"
-    return f"## {k}\\n\\n{v}\\n\\n"
+    return f"## {k}\n\n{v}\n\n"
 
 
 def _text_segments_from_mapping(
@@ -282,12 +288,39 @@ def _is_local_git_repo(repo: str):
     return os.path.isdir(repo) and os.path.isdir(os.path.join(repo, ".git"))
 
 
+def _parse_repo_reference(repo: str) -> dict:
+    """The username, repository and (if any) branch and path that a reference names.
+
+    >>> _parse_repo_reference("thorwhalen/hubcap")
+    {'username': 'thorwhalen', 'repository': 'hubcap'}
+    >>> _parse_repo_reference("https://github.com/thorwhalen/hubcap/tree/dev/docs")
+    {'username': 'thorwhalen', 'repository': 'hubcap', 'branch': 'dev', 'path': 'docs'}
+    """
+    try:
+        return parse_github_url(repo, include_url_type=False)
+    except ValueError:  # not a full URL: 'owner/repo', 'github.com/owner/repo', ...
+        username, repository = ensure_full_name(repo).split("/")
+        return {"username": username, "repository": repository}
+
+
+def _repo_url(repo: str) -> str:
+    """The URL of the repository itself, whatever branch or path the reference names.
+
+    >>> _repo_url("https://github.com/thorwhalen/hubcap/tree/dev/docs")
+    'https://github.com/thorwhalen/hubcap'
+    """
+    parts = _parse_repo_reference(repo)
+    return ensure_github_url(f"{parts['username']}/{parts['repository']}")
+
+
 def ensure_repo_folder(
     repo: str, clone_func=git_clone, local_folder: DirPathString | None = None
 ) -> DirPathString:
     """Returns a local repo folder.
     Either the input repo is already a local "git" folder (which we return as is),
     or a temporary folder to clone the repo into is returned.
+
+    The repo can be ``owner/repo`` or a GitHub URL. A local folder of that name wins.
 
     If the repo is a GitHub URL with a branch and/or path specification,
     (e.g., https://github.com/user/repo/tree/branch/path), the function will:
@@ -296,45 +329,39 @@ def ensure_repo_folder(
     """
     if os.path.isdir(repo):
         return repo
-    elif "github" in repo:  # Check if it looks like a GitHub URL
-        # Parse the URL to extract branch and path information
-        from hubcap.util import parse_github_url
 
-        url_parts = parse_github_url(repo)
-        branch = url_parts.get("branch")
-        path = url_parts.get("path")
-        local_folder = ensure_folder_to_clone_into(local_folder)
+    try:
+        url_parts = _parse_repo_reference(repo)
+        base_repo_url = _repo_url(repo)
+    except ValueError as e:
+        raise ResourceNotFound(
+            f"Neither a local folder nor a GitHub repository: {repo}"
+        ) from e
+    branch = url_parts.get("branch")
+    path = url_parts.get("path")
+    local_folder = ensure_folder_to_clone_into(local_folder)
 
-        try:
-            # Build the base repo URL for cloning
-            base_repo_url = ensure_github_url(
-                f"{url_parts['username']}/{url_parts['repository']}"
-            )
+    try:
+        # Clone with branch if specified
+        if branch:
+            clone_func(base_repo_url, local_folder, branch=branch)
+        else:
+            clone_func(base_repo_url, local_folder)
 
-            # Clone with branch if specified
-            if branch:
-                clone_func(base_repo_url, local_folder, branch=branch)
-            else:
-                clone_func(base_repo_url, local_folder)
+        # If a path was specified, return the subfolder
+        if path:
+            subfolder = os.path.join(local_folder, path)
+            if not os.path.isdir(subfolder) or not is_within(subfolder, local_folder):
+                raise ResourceNotFound(
+                    f"Path '{path}' not found in cloned repository at {local_folder}"
+                )
+            return subfolder
 
-            # If a path was specified, return the subfolder
-            if path:
-                subfolder = os.path.join(local_folder, path)
-                if not os.path.isdir(subfolder) or not is_within(
-                    subfolder, local_folder
-                ):
-                    raise ResourceNotFound(
-                        f"Path '{path}' not found in cloned repository at {local_folder}"
-                    )
-                return subfolder
-
-            return local_folder
-        except (CalledProcessError, FileNotFoundError, ValueError) as e:
-            raise ResourceNotFound(
-                f"Couldn't find a (or error cloning with {clone_func}) a resource at {repo}"
-            ) from e
-    else:
-        raise ResourceNotFound(f"Couldn't find a local git repo at {repo}")
+        return local_folder
+    except (CalledProcessError, FileNotFoundError, ValueError) as e:
+        raise ResourceNotFound(
+            f"Couldn't find a (or error cloning with {clone_func}) a resource at {repo}"
+        ) from e
 
 
 def _decode_to_text_or_skip(obj, log_error_function=False):
@@ -404,8 +431,7 @@ def _discussion_json_to_text(d: dict, header_level=2):
 # TODO: A lot of this mapping (discussions, wikie, repo_files) stuff is remeniscent of
 #       dol.store_aggregate. Maybe we should integrate that here.
 def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
-    repo_url = ensure_github_url(repo)
-    discussions = RepoReader(repo_url)["discussions"]
+    discussions = RepoReader(_repo_url(repo))["discussions"]
 
     def _gen():
         for key, d in discussions.items():
@@ -414,8 +440,32 @@ def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
     return dict(_gen())
 
 
+def issues_mapping(repo, issue_json_to_text=_discussion_json_to_text):
+    """The open issues of a repository, each with its comments (pull requests left out)."""
+    issues = RepoReader(_repo_url(repo))["issues"]
+
+    def _gen():
+        for number, issue in issues.items():
+            if issue.pull_request is not None:  # GitHub lists pull requests as issues
+                continue
+            comments = issue.get_comments() if issue.comments else ()
+            d = {
+                "body": issue.body or "",
+                "comments": [{"body": comment.body or ""} for comment in comments],
+            }
+            yield f"Issue {number}: {issue.title}", issue_json_to_text(d)
+
+    return dict(_gen())
+
+
 def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=True):
     try:
+        if not os.path.isdir(repo):
+            # the wiki is a repository of its own, without the branch or path of a URL
+            try:
+                repo = _repo_url(repo)
+            except ValueError as e:
+                raise ResourceNotFound(f"Not a GitHub repository: {repo}") from e
         local_repo_folder = ensure_repo_folder(
             repo, clone_func=partial(git_wiki_clone, suppress_errors=suppress_errors)
         )
@@ -430,10 +480,15 @@ def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=T
 def repo_files_mapping(
     repo: str,
     *,
-    kv_to_text: KvToText = kv_to_python_aware_markdown,
+    kv_to_text: KvToText | None = None,
     folder_to_mapping: Callable[[str], Mapping] | str = _filtered_py_and_md_files,
     extra_key_filter=_does_not_start_with_docsrc_or_setup,
 ):
+    """A mapping of the text of a repository's (by default ``.py`` and ``.md``) files.
+
+    The values are the files' own text, which :func:`text_from_mapping` formats when it
+    joins them. Give a ``kv_to_text`` to have the mapping's values formatted instead.
+    """
     local_repo_folder = ensure_repo_folder(repo)
 
     # If the folder_to_mapping is a string, use the key_filtered_text_files function
@@ -452,12 +507,13 @@ def repo_files_mapping(
             extra_key_filter = re.compile(extra_key_filter).search
         mapping = filt_iter(mapping, filt=extra_key_filter)
 
-    mapping = wrap_kvs(mapping, postget=kv_to_text)
+    if kv_to_text is not None:
+        mapping = wrap_kvs(mapping, postget=kv_to_text)
 
     return mapping
 
 
-CloneKinds = Literal["files", "wiki", "discussions"]
+CloneKinds = Literal["files", "wiki", "discussions", "issues"]
 
 
 def github_repo_mapping(
@@ -480,16 +536,16 @@ def github_repo_mapping(
     >>> repo_files = github_repo_mapping('thorwhalen/hubcap')  # doctest: +SKIP
 
     """
-    # repo = ensure_github_url(repo)
-
     if kind == "discussions":
         return discussions_mapping(repo)
+    elif kind == "issues":
+        return issues_mapping(repo)
     elif kind == "wiki":
         return wiki_mapping(repo, default={})
     elif kind == "files":
         return repo_files_mapping(repo)
     else:
-        raise ValueError(f"kind must be 'files' or 'wiki', not {kind}")
+        raise ValueError(f"kind must be one of {get_args(CloneKinds)}, not {kind!r}")
 
 
 def repo_text_aggregate(
@@ -505,7 +561,8 @@ def repo_text_aggregate(
     Args:
         repo (str): The GitHub repository in the format 'owner/repo' or github url.
         kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
-            The kinds of content to aggregate. Defaults to ('files', 'wiki', 'discussions').
+            The kind or kinds of content to aggregate: 'files', 'wiki', 'discussions',
+            'issues' (the open ones). Defaults to ('files', 'wiki', 'discussions').
 
     Returns:
         str: A string with all file contents.
@@ -517,6 +574,8 @@ def repo_text_aggregate(
     A [dol](https://github.com/i2mint/dol) (i.e. dict-like) interface to github...
 
     """
+    if isinstance(kinds, str):
+        kinds = (kinds,)
     text = ""
     for kind in kinds:
         mapping = github_repo_mapping(repo, kind=kind)
