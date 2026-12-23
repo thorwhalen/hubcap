@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 7.981968879699707,
+  "collection_duration_seconds": 10.467916488647461,
   "commit_message": "fix: the text export formats each file once and accepts what it documents (#30)\n\n* fix: the text export formats each file once and accepts what it documents\n\n* review: one reading of a reference, absolute paths refused, no request per issue\n\n* review: a repository named pull keeps its issues, a file is refused for every kind",
   "commit_sha": "4eef365818f43d5c063e3716626109550039e1ef",
   "metrics": {
@@ -11,29 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57953,
-      "comment_lines_ratio": 0.05972664237187521,
-      "docs_lines": 230144,
-      "empty_lines": 144216,
-      "empty_lines_ratio": 0.14862970780291537,
-      "errors": [
-        "_shape.py: invalid syntax (_shape.py, line 4)",
-        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
-        "_nbit.py: invalid syntax (_nbit.py, line 6)",
-        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
-        "_array_like.py: invalid syntax (_array_like.py, line 15)",
-        "_scalars.py: invalid syntax (_scalars.py, line 7)",
-        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
-      ],
-      "files_analyzed": 2072,
-      "function_lines": 636874,
-      "function_lines_ratio": 0.6563654277422334,
-      "mean_lines_per_function": 18.917424107408067,
-      "num_classes": 4950,
-      "num_functions": 33666,
+      "comment_lines": 56904,
+      "comment_lines_ratio": 0.05939521343719632,
+      "docs_lines": 192754,
+      "empty_lines": 142762,
+      "empty_lines_ratio": 0.14901201076762657,
+      "files_analyzed": 2168,
+      "function_lines": 611993,
+      "function_lines_ratio": 0.6387855837387546,
+      "mean_lines_per_function": 17.694307109607657,
+      "num_classes": 5142,
+      "num_functions": 34587,
       "pypi_version": "0.1.37",
-      "total_errors": 7,
-      "total_lines": 970304
+      "total_lines": 958057
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -52,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T11:13:43.186512Z",
+  "timestamp": "2026-12-23T11:13:49.207725Z",
   "workflow_status": {}
 }

@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 10.467916488647461,
+  "commit_message": "fix: the text export formats each file once and accepts what it documents (#30)\n\n* fix: the text export formats each file once and accepts what it documents\n\n* review: one reading of a reference, absolute paths refused, no request per issue\n\n* review: a repository named pull keeps its issues, a file is refused for every kind",
+  "commit_sha": "4eef365818f43d5c063e3716626109550039e1ef",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 56904,
+      "comment_lines_ratio": 0.05939521343719632,
+      "docs_lines": 192754,
+      "empty_lines": 142762,
+      "empty_lines_ratio": 0.14901201076762657,
+      "files_analyzed": 2168,
+      "function_lines": 611993,
+      "function_lines_ratio": 0.6387855837387546,
+      "mean_lines_per_function": 17.694307109607657,
+      "num_classes": 5142,
+      "num_functions": 34587,
+      "pypi_version": "0.1.37",
+      "total_lines": 958057
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T10:59:57Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51315181218",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T11:13:49.207725Z",
+  "workflow_status": {}
+}
