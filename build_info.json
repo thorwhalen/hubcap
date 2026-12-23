@@ -1,32 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T11:14:28Z",
+  "built_at": "2026-12-23T13:04:51Z",
   "package": {
     "name": "hubcap",
-    "version": "0.1.37",
+    "version": "0.1.39",
     "display_name": "hubcap",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "4eef365818f43d5c063e3716626109550039e1ef",
-    "short_commit": "4eef365",
+    "commit": "372733794953a62e098e972daf4fb563e2a7eff4",
+    "short_commit": "3727337",
     "branch": "master",
-    "tags": [],
+    "tags": [
+      "0.1.39"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hubcap",
-    "commit_url": "https://github.com/thorwhalen/hubcap/commit/4eef365818f43d5c063e3716626109550039e1ef",
+    "commit_url": "https://github.com/thorwhalen/hubcap/commit/372733794953a62e098e972daf4fb563e2a7eff4",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hubcap",
-    "sha": "4eef365818f43d5c063e3716626109550039e1ef",
+    "sha": "f72f7eb5553ea6007e01942c9edc232628ce02fc",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51317923761",
-    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51317923761",
+    "run_id": "51338693814",
+    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51338693814",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.37",
+    "latest": "0.1.39",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout 4eef365818f43d5c063e3716626109550039e1ef\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout 372733794953a62e098e972daf4fb563e2a7eff4\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

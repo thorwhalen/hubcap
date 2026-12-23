@@ -1,4 +1,4 @@
-> built 2026-12-23 11:14 UTC from 4eef365 (master) · hubcap 0.1.37. Details: build_info.json
+> built 2026-12-23 13:04 UTC from 3727337 (master) · hubcap 0.1.39. Details: build_info.json
 
 # index.html.md
 
@@ -1649,16 +1649,16 @@ Snapshot every repo of the given orgs (`"org"`) or repos (`"org/name"`).
     `raw/<repo>/<kind>/<number>.json`, `index.jsonl` and `raw.jsonl`.
   * **state** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)]) – where the per-repo `updated_at` marks live; defaults to a
     `.state.json` entry inside *store*, so the folder is self-contained.
-  * **full** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – ignore the marks and refetch everything. This also repairs a snapshot
-    whose index lacks items.
+  * **full** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – ignore the marks and refetch everything.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 * **Returns:**
   counts of items written per kind.
 
-The state mark is advanced only after a repo’s items were all written and indexed, so
-a crash re-fetches (idempotently overwriting) rather than skipping. `raw.jsonl` is
-made from the index at the end of a run, so the next complete run brings it up to date.
+The state mark is advanced only after a repo’s items were all written, so a crash
+re-fetches (idempotently overwriting) rather than skipping. `raw.jsonl` is
+written at the end of a complete run, `index.jsonl` also when a run fails; what a killed
+run left out of the index is added to it, from `raw/`, by the next run.
 
 
 # _autosummary/hubcap.tools.html.md
@@ -2550,7 +2550,7 @@ Transforms a GitHub URL to another type, updating components as needed.
 
 # About this build
 
-This documentation was built on **2026-12-23 11:14 UTC** from commit 4eef365 on branch master, for **hubcap 0.1.37** (from pyproject.toml).
+This documentation was built on **2026-12-23 13:04 UTC** from commit 3727337 on branch master, for **hubcap 0.1.39** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -2559,9 +2559,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 4eef365818f43d5c063e3716626109550039e1ef |
+| Commit              | 372733794953a62e098e972daf4fb563e2a7eff4 |
 | Branch              | master                                   |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.1.39                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/hubcap     |
 
@@ -2570,9 +2570,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51317923761                                                                   |
+| Run          | 51338693814                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4eef365818f43d5c063e3716626109550039e1ef (in the history of the built commit) |
+| Event commit | f72f7eb5553ea6007e01942c9edc232628ce02fc (in the history of the built commit) |
 
 ## Tools
 
@@ -2597,13 +2597,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.37, the same as the documented version.
+Latest release: 0.1.39, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 4eef365818f43d5c063e3716626109550039e1ef
+git checkout 372733794953a62e098e972daf4fb563e2a7eff4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -15,7 +15,7 @@
 - [hubcap.snapshot](_autosummary/hubcap.snapshot.html.md): Incremental snapshot of GitHub orgs: issues, PRs and discussions with all comments.
 - [hubcap.tools](_autosummary/hubcap.tools.html.md): A medley of tools for Hubcap.
 - [hubcap.util](_autosummary/hubcap.util.html.md): Utils for hubcap.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 11:14 UTC from commit 4eef365 on branch master, for hubca...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 13:04 UTC from commit 3727337 on branch master, for hubca...
 
 ## Optional
 

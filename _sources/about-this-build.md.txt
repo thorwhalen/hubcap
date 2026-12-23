@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 11:14 UTC** from commit <a href="https://github.com/thorwhalen/hubcap/commit/4eef365818f43d5c063e3716626109550039e1ef"><code>4eef365</code></a> on branch <code>master</code>, for **hubcap 0.1.37** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 13:04 UTC** from commit <a href="https://github.com/thorwhalen/hubcap/commit/372733794953a62e098e972daf4fb563e2a7eff4"><code>3727337</code></a> on branch <code>master</code>, for **hubcap 0.1.39** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,9 +15,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hubcap/commit/4eef365818f43d5c063e3716626109550039e1ef"><code>4eef365818f43d5c063e3716626109550039e1ef</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hubcap/commit/372733794953a62e098e972daf4fb563e2a7eff4"><code>372733794953a62e098e972daf4fb563e2a7eff4</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | none |
+| Tags at this commit | <code>0.1.39</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/thorwhalen/hubcap</code> |
 
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hubcap</code> |
-| Run | <a href="https://github.com/thorwhalen/hubcap/actions/runs/51317923761">51317923761</a> |
+| Run | <a href="https://github.com/thorwhalen/hubcap/actions/runs/51338693814">51338693814</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>4eef365818f43d5c063e3716626109550039e1ef</code> (in the history of the built commit) |
+| Event commit | <code>f72f7eb5553ea6007e01942c9edc232628ce02fc</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hubcap/0.1.37/">0.1.37</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/hubcap/0.1.39/">0.1.39</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 4eef365818f43d5c063e3716626109550039e1ef
+git checkout 372733794953a62e098e972daf4fb563e2a7eff4
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

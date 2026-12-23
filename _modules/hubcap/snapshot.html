@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=b8ecee75"></script>
+    <script src="../../_static/documentation_options.js?v=f48ec9ae"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.37" />
+  <meta name="docsearch:version" content="0.1.39" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -723,6 +723,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">MutableMapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span>
 
@@ -883,7 +884,8 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">_DISCUSSIONS_QUERY</span><span class="p">,</span> <span class="n">owner</span><span class="o">=</span><span class="n">owner</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">cursor</span>
             <span class="p">)[</span><span class="s2">"repository"</span><span class="p">][</span><span class="s2">"discussions"</span><span class="p">]</span>
             <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">page</span><span class="p">[</span><span class="s2">"nodes"</span><span class="p">]:</span>
-                <span class="k">if</span> <span class="n">since</span> <span class="ow">and</span> <span class="n">d</span><span class="p">[</span><span class="s2">"updatedAt"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">since</span><span class="p">:</span>
+                <span class="c1"># as for issues, the second of the mark is read again: more may have come in it</span>
+                <span class="k">if</span> <span class="n">since</span> <span class="ow">and</span> <span class="n">d</span><span class="p">[</span><span class="s2">"updatedAt"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">since</span><span class="p">:</span>
                     <span class="k">return</span>  <span class="c1"># ordered newest-first: everything after is older</span>
                 <span class="n">d</span><span class="p">[</span><span class="s2">"comments_data"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_all_discussion_comments</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
                 <span class="k">yield</span> <span class="n">d</span>
@@ -966,6 +968,60 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"updated_at"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"updatedAt"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_index_entry</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+    <span class="k">return</span> <span class="nb">dict</span><span class="p">(</span>
+        <span class="n">key</span><span class="o">=</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="n">repo</span><span class="o">=</span><span class="n">repo</span><span class="p">,</span>
+        <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
+        <span class="n">number</span><span class="o">=</span><span class="n">item</span><span class="p">[</span><span class="s2">"number"</span><span class="p">],</span>
+        <span class="n">title</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
+        <span class="n">updated_at</span><span class="o">=</span><span class="n">_item_updated</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_loads_or_none</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The JSON value of *text*, or ``None`` for a text that was cut short."""</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_marks</span><span class="p">(</span><span class="n">state</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">,</span> <span class="n">state_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]:</span>
+    <span class="k">if</span> <span class="n">state_key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">state</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="n">marks</span> <span class="o">=</span> <span class="n">_loads_or_none</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="n">state_key</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">marks</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">state_key</span><span class="si">}</span><span class="s2"> is not valid JSON (cut short?): fetching everything again."</span>
+        <span class="p">)</span>
+        <span class="k">return</span> <span class="p">{}</span>
+    <span class="k">return</span> <span class="n">marks</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_load_index</span><span class="p">(</span><span class="n">store</span><span class="p">:</span> <span class="n">MutableMapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The index entries by key, made from ``raw/``.</span>
+
+<span class="sd">    ``raw/`` is written item by item and the index at the end of a run, so after a run that</span>
+<span class="sd">    was killed the index file is behind. Its line counts only where ``raw/`` has no item.</span>
+<span class="sd">    """</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">store</span><span class="p">[</span><span class="n">INDEX_KEY</span><span class="p">]</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">INDEX_KEY</span> <span class="ow">in</span> <span class="n">store</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]:</span> <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">map</span><span class="p">(</span><span class="n">_loads_or_none</span><span class="p">,</span> <span class="n">lines</span><span class="p">)</span> <span class="k">if</span> <span class="n">e</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="nb">list</span><span class="p">(</span><span class="n">store</span><span class="p">):</span>
+        <span class="c1"># a folder gives its keys with the separator of the system</span>
+        <span class="n">folder</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">key</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"</span><span class="se">\\</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">folder</span> <span class="o">!=</span> <span class="s2">"raw"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">key</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".json"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">key</span><span class="p">[:</span> <span class="o">-</span><span class="nb">len</span><span class="p">(</span><span class="s2">".json"</span><span class="p">)]</span>
+        <span class="n">repo</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">number</span> <span class="o">=</span> <span class="p">([</span><span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="s2">""</span><span class="p">]</span> <span class="o">+</span> <span class="n">key</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">2</span><span class="p">))[</span><span class="o">-</span><span class="mi">3</span><span class="p">:]</span>
+        <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">KINDS</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">number</span><span class="o">.</span><span class="n">isdigit</span><span class="p">():</span>
+            <span class="k">continue</span>
+        <span class="n">item</span> <span class="o">=</span> <span class="n">_loads_or_none</span><span class="p">(</span><span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">item</span><span class="p">:</span>
+            <span class="n">index</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_index_entry</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">index</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_default_store</span><span class="p">(</span><span class="n">root</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MutableMapping</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">dol</span><span class="w"> </span><span class="kn">import</span> <span class="n">TextFiles</span><span class="p">,</span> <span class="n">mk_dirs_if_missing</span>
 
@@ -992,28 +1048,21 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        ``raw/&lt;repo&gt;/&lt;kind&gt;/&lt;number&gt;.json``, ``index.jsonl`` and ``raw.jsonl``.</span>
 <span class="sd">    :param state: where the per-repo ``updated_at`` marks live; defaults to a</span>
 <span class="sd">        ``.state.json`` entry inside *store*, so the folder is self-contained.</span>
-<span class="sd">    :param full: ignore the marks and refetch everything. This also repairs a snapshot</span>
-<span class="sd">        whose index lacks items.</span>
+<span class="sd">    :param full: ignore the marks and refetch everything.</span>
 <span class="sd">    :return: counts of items written per kind.</span>
 
-<span class="sd">    The state mark is advanced only after a repo's items were all written and indexed, so</span>
-<span class="sd">    a crash re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is</span>
-<span class="sd">    made from the index at the end of a run, so the next complete run brings it up to date.</span>
+<span class="sd">    The state mark is advanced only after a repo's items were all written, so a crash</span>
+<span class="sd">    re-fetches (idempotently overwriting) rather than skipping. ``raw.jsonl`` is</span>
+<span class="sd">    written at the end of a complete run, ``index.jsonl`` also when a run fails; what a killed</span>
+<span class="sd">    run left out of the index is added to it, from ``raw/``, by the next run.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">store</span> <span class="o">=</span> <span class="n">_default_store</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
     <span class="n">client</span> <span class="o">=</span> <span class="n">client</span> <span class="ow">or</span> <span class="n">GithubClient</span><span class="p">()</span>
     <span class="n">state</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">state</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">state</span>
     <span class="n">state_key</span> <span class="o">=</span> <span class="s2">".state.json"</span>
-    <span class="n">marks</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">full</span> <span class="ow">and</span> <span class="n">state_key</span> <span class="ow">in</span> <span class="n">state</span><span class="p">:</span>
-        <span class="n">marks</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">state</span><span class="p">[</span><span class="n">state_key</span><span class="p">])</span>
-    <span class="n">index</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-    <span class="k">if</span> <span class="n">INDEX_KEY</span> <span class="ow">in</span> <span class="n">store</span><span class="p">:</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="n">e</span><span class="p">[</span><span class="s2">"key"</span><span class="p">]:</span> <span class="n">e</span>
-            <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="nb">map</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">,</span> <span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">store</span><span class="p">[</span><span class="n">INDEX_KEY</span><span class="p">]</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()))</span>
-        <span class="p">}</span>
+    <span class="n">marks</span> <span class="o">=</span> <span class="p">{}</span> <span class="k">if</span> <span class="n">full</span> <span class="k">else</span> <span class="n">_load_marks</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">state_key</span><span class="p">)</span>
+    <span class="n">index</span> <span class="o">=</span> <span class="n">_load_index</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
     <span class="n">kinds</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">kinds</span><span class="p">)</span>
     <span class="n">counts</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">}</span>
 
@@ -1022,50 +1071,54 @@ window.runMermaid = runMermaid;</script>
         <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">target</span> <span class="k">else</span> <span class="n">client</span><span class="o">.</span><span class="n">repos</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
         <span class="n">repos</span> <span class="o">+=</span> <span class="nb">map</span><span class="p">(</span><span class="n">ensure_full_name</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">save_index</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">repos</span><span class="p">:</span>
+            <span class="n">repo_marks</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="p">{})</span>
+
+            <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.md"</span><span class="p">]</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+                <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="n">index</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_index_entry</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">kind</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
+                <span class="n">counts</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+
+            <span class="n">wanted</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"issues"</span><span class="p">,</span> <span class="s2">"pulls"</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">wanted</span><span class="p">:</span>
+                <span class="c1"># GitHub lists issues and pull requests together, but a run may take only one</span>
+                <span class="c1"># of them, so each has its mark. A state with no "pulls" mark is from a version</span>
+                <span class="c1"># that had one mark for both: it does not say which of them were written.</span>
+                <span class="n">known</span> <span class="o">=</span> <span class="s2">"pulls"</span> <span class="ow">in</span> <span class="n">repo_marks</span>
+                <span class="n">since</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">repo_marks</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">wanted</span><span class="p">)</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="s2">""</span>
+                <span class="n">newest</span> <span class="o">=</span> <span class="n">since</span>
+                <span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">issues</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">since</span><span class="p">):</span>
+                    <span class="n">kind</span> <span class="o">=</span> <span class="s2">"pulls"</span> <span class="k">if</span> <span class="s2">"pull_request"</span> <span class="ow">in</span> <span class="n">issue</span> <span class="k">else</span> <span class="s2">"issues"</span>
+                    <span class="n">updated</span> <span class="o">=</span> <span class="n">_item_updated</span><span class="p">(</span><span class="n">issue</span><span class="p">)</span>
+                    <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">updated</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
+                        <span class="k">continue</span>
+                    <span class="n">held</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">issue</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">seen</span> <span class="o">=</span> <span class="n">repo_marks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">kind</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="s2">"issues"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="n">held</span> <span class="ow">and</span> <span class="n">held</span><span class="p">[</span><span class="s2">"updated_at"</span><span class="p">]</span> <span class="o">==</span> <span class="n">updated</span> <span class="o">&lt;</span> <span class="n">seen</span><span class="p">:</span>
+                        <span class="k">continue</span>  <span class="c1"># written by an earlier run: spare its comments</span>
+                    <span class="n">issue</span> <span class="o">=</span> <span class="p">{</span>
+                        <span class="o">**</span><span class="n">issue</span><span class="p">,</span>
+                        <span class="s2">"comments_data"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">comments</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">issue</span><span class="p">)),</span>
+                    <span class="p">}</span>
+                    <span class="n">write</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">issue</span><span class="p">)</span>
+                <span class="n">before</span> <span class="o">=</span> <span class="n">repo_marks</span> <span class="k">if</span> <span class="n">known</span> <span class="k">else</span> <span class="p">{}</span>
+                <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"issues"</span><span class="p">,</span> <span class="s2">"pulls"</span><span class="p">):</span>
+                    <span class="n">mark</span> <span class="o">=</span> <span class="n">before</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+                    <span class="n">repo_marks</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">mark</span><span class="p">,</span> <span class="n">newest</span><span class="p">)</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">wanted</span> <span class="k">else</span> <span class="n">mark</span>
+            <span class="k">if</span> <span class="s2">"discussions"</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
+                <span class="n">since</span> <span class="o">=</span> <span class="n">repo_marks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"discussions"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+                <span class="n">newest</span> <span class="o">=</span> <span class="n">since</span>
+                <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">discussions</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">since</span><span class="p">):</span>
+                    <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">_item_updated</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
+                    <span class="n">write</span><span class="p">(</span><span class="s2">"discussions"</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
+                <span class="n">repo_marks</span><span class="p">[</span><span class="s2">"discussions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">newest</span>
+            <span class="n">state</span><span class="p">[</span><span class="n">state_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">marks</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
         <span class="n">store</span><span class="p">[</span><span class="n">INDEX_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">index</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
-
-    <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">repos</span><span class="p">:</span>
-        <span class="n">repo_marks</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="p">{})</span>
-        <span class="n">n_written</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
-
-        <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">key</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">item</span><span class="p">[</span><span class="s1">'number'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-            <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.md"</span><span class="p">]</span> <span class="o">=</span> <span class="n">render</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span>
-            <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="n">index</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-                <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
-                <span class="n">repo</span><span class="o">=</span><span class="n">repo</span><span class="p">,</span>
-                <span class="n">kind</span><span class="o">=</span><span class="n">kind</span><span class="p">,</span>
-                <span class="n">number</span><span class="o">=</span><span class="n">item</span><span class="p">[</span><span class="s2">"number"</span><span class="p">],</span>
-                <span class="n">title</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">),</span>
-                <span class="n">updated_at</span><span class="o">=</span><span class="n">_item_updated</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
-            <span class="p">)</span>
-            <span class="n">counts</span><span class="p">[</span><span class="n">kind</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="k">if</span> <span class="s2">"issues"</span> <span class="ow">in</span> <span class="n">kinds</span> <span class="ow">or</span> <span class="s2">"pulls"</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
-            <span class="n">since</span> <span class="o">=</span> <span class="n">repo_marks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"issues"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-            <span class="n">newest</span> <span class="o">=</span> <span class="n">since</span>
-            <span class="k">for</span> <span class="n">issue</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">issues</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">since</span><span class="p">):</span>
-                <span class="n">kind</span> <span class="o">=</span> <span class="s2">"pulls"</span> <span class="k">if</span> <span class="s2">"pull_request"</span> <span class="ow">in</span> <span class="n">issue</span> <span class="k">else</span> <span class="s2">"issues"</span>
-                <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">_item_updated</span><span class="p">(</span><span class="n">issue</span><span class="p">))</span>
-                <span class="k">if</span> <span class="n">kind</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
-                    <span class="k">continue</span>
-                <span class="n">issue</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">issue</span><span class="p">,</span> <span class="s2">"comments_data"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">comments</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">issue</span><span class="p">))}</span>
-                <span class="n">write</span><span class="p">(</span><span class="n">kind</span><span class="p">,</span> <span class="n">issue</span><span class="p">)</span>
-            <span class="n">repo_marks</span><span class="p">[</span><span class="s2">"issues"</span><span class="p">]</span> <span class="o">=</span> <span class="n">newest</span>
-        <span class="k">if</span> <span class="s2">"discussions"</span> <span class="ow">in</span> <span class="n">kinds</span><span class="p">:</span>
-            <span class="n">since</span> <span class="o">=</span> <span class="n">repo_marks</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"discussions"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
-            <span class="n">newest</span> <span class="o">=</span> <span class="n">since</span>
-            <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">client</span><span class="o">.</span><span class="n">discussions</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">since</span><span class="p">):</span>
-                <span class="n">newest</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">newest</span><span class="p">,</span> <span class="n">_item_updated</span><span class="p">(</span><span class="n">d</span><span class="p">))</span>
-                <span class="n">write</span><span class="p">(</span><span class="s2">"discussions"</span><span class="p">,</span> <span class="n">d</span><span class="p">)</span>
-            <span class="n">repo_marks</span><span class="p">[</span><span class="s2">"discussions"</span><span class="p">]</span> <span class="o">=</span> <span class="n">newest</span>
-        <span class="k">if</span> <span class="nb">sum</span><span class="p">(</span><span class="n">counts</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">&gt;</span> <span class="n">n_written</span><span class="p">:</span>
-            <span class="n">save_index</span><span class="p">()</span>  <span class="c1"># before the mark: a marked item is not fetched again</span>
-        <span class="n">state</span><span class="p">[</span><span class="n">state_key</span><span class="p">]</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">marks</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-
-    <span class="n">save_index</span><span class="p">()</span>
     <span class="n">store</span><span class="p">[</span><span class="n">RAW_KEY</span><span class="p">]</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
         <span class="n">store</span><span class="p">[</span><span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span><span class="p">]</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">index</span> <span class="k">if</span> <span class="sa">f</span><span class="s2">"raw/</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">.json"</span> <span class="ow">in</span> <span class="n">store</span>
     <span class="p">)</span>

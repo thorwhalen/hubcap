@@ -95,13 +95,13 @@ Snapshot every repo of the given orgs (`"org"`) or repos (`"org/name"`).
     `raw/<repo>/<kind>/<number>.json`, `index.jsonl` and `raw.jsonl`.
   * **state** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)]) – where the per-repo `updated_at` marks live; defaults to a
     `.state.json` entry inside *store*, so the folder is self-contained.
-  * **full** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – ignore the marks and refetch everything. This also repairs a snapshot
-    whose index lacks items.
+  * **full** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – ignore the marks and refetch everything.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`int`](https://docs.python.org/3/builtins/functions.html#int)]
 * **Returns:**
   counts of items written per kind.
 
-The state mark is advanced only after a repo’s items were all written and indexed, so
-a crash re-fetches (idempotently overwriting) rather than skipping. `raw.jsonl` is
-made from the index at the end of a run, so the next complete run brings it up to date.
+The state mark is advanced only after a repo’s items were all written, so a crash
+re-fetches (idempotently overwriting) rather than skipping. `raw.jsonl` is
+written at the end of a complete run, `index.jsonl` also when a run fails; what a killed
+run left out of the index is added to it, from `raw/`, by the next run.
