@@ -1,0 +1,57 @@
+{
+  "collection_duration_seconds": 8.080070495605469,
+  "commit_message": "Merge fa31523095ef425e699201a56b03d9e835b111a5 into 372733794953a62e098e972daf4fb563e2a7eff4",
+  "commit_sha": "95f3671a615f6ff77f2b0ca2a7a2082bdf9cd44a",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 57961,
+      "comment_lines_ratio": 0.059724915659075124,
+      "docs_lines": 230183,
+      "empty_lines": 144245,
+      "empty_lines_ratio": 0.14863477958011925,
+      "errors": [
+        "_shape.py: invalid syntax (_shape.py, line 4)",
+        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
+        "_nbit.py: invalid syntax (_nbit.py, line 6)",
+        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
+        "_array_like.py: invalid syntax (_array_like.py, line 15)",
+        "_scalars.py: invalid syntax (_scalars.py, line 7)",
+        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
+      ],
+      "files_analyzed": 2072,
+      "function_lines": 636996,
+      "function_lines_ratio": 0.6563815733884546,
+      "mean_lines_per_function": 18.91599109131403,
+      "num_classes": 4950,
+      "num_functions": 33675,
+      "pypi_version": "0.1.39",
+      "total_errors": 7,
+      "total_lines": 970466
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T14:11:02Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51352161973",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T14:14:03.407406Z",
+  "workflow_status": {}
+}
