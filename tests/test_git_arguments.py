@@ -319,3 +319,50 @@ def test_wiki_example(local_github, monkeypatch):
     assert (local_github / "wikis" / "o" / "r" / "README.md").is_file()
     with pytest.raises(ValueError):
         download_github_wiki("o/..", str(local_github / "wikis"))
+
+
+@pytest.mark.parametrize("branch", ["feature/x", "a/b/c"])
+@pytest.mark.parametrize("path, listed", [("", "README.md"), ("/docs", "a.md")])
+def test_a_branch_with_slashes(local_github, tmp_path, branch, path, listed):
+    source = tmp_path / "server" / "o" / "r"
+    _run_git("branch", branch, cwd=source)
+    _run_git("branch", "docs", cwd=source)  # a branch named as the path is not it
+    folder = ensure_repo_folder(f"{URL}/tree/{branch}{path}?tab=readme-ov-file#x")
+    assert listed in os.listdir(folder)
+    top = os.path.dirname(folder) if path else folder
+    assert util.git("rev-parse --abbrev-ref HEAD", work_tree=top) == branch
+
+
+def test_a_branch_that_is_not_there(local_github):
+    with pytest.raises(ResourceNotFound) as error:
+        ensure_repo_folder(f"{URL}/tree/no/such/branch")
+    assert "no" in error.value.__cause__.cmd  # the plainest reading is the one reported
+
+
+def test_a_repository_that_is_not_there_is_asked_for_only_twice(monkeypatch):
+    commands = []
+
+    def fail(args, env):
+        commands.append(args[1])
+        raise subprocess.CalledProcessError(128, args)
+
+    monkeypatch.setattr(util.subprocess, "check_output", fail)
+    with pytest.raises(ResourceNotFound):
+        ensure_repo_folder(f"{URL}/tree/main/a/b/c/d")
+    assert commands == ["clone", "ls-remote"]
+
+
+def test_cloning_asks_no_question(monkeypatch):
+    seen = []
+    monkeypatch.setenv("KEPT", "yes")
+    monkeypatch.delenv("GIT_TERMINAL_PROMPT", raising=False)
+    monkeypatch.setattr(
+        util.subprocess, "check_output", lambda args, env: seen.append(env) or b""
+    )
+    util.git_clone("o/r", "f")
+    util.git_wiki_clone("o/r", "f")
+    util.git("status")
+    monkeypatch.setenv("GIT_TERMINAL_PROMPT", "1")
+    util.git_clone("o/r", "f")
+    assert [env.get("GIT_TERMINAL_PROMPT") for env in seen] == ["0", "0", None, "1"]
+    assert all(env["KEPT"] == "yes" for env in seen)
