@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 8.525773286819458,
+  "collection_duration_seconds": 10.185092210769653,
   "commit_message": "fix: a snapshot creates its folders and indexes a run that stopped halfway (#31)\n\n* fix: a snapshot creates its folders and indexes a run that stopped halfway\n\n* review: atomic writes in the folder store, a test for index before mark",
   "commit_sha": "6ed7ebb54eeaf841b635d7348ac246a73771730c",
   "metrics": {
@@ -11,29 +11,19 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 57953,
-      "comment_lines_ratio": 0.05973144401407507,
-      "docs_lines": 230118,
-      "empty_lines": 144204,
-      "empty_lines_ratio": 0.14862928843382883,
-      "errors": [
-        "_shape.py: invalid syntax (_shape.py, line 4)",
-        "_dtype_like.py: invalid syntax (_dtype_like.py, line 21)",
-        "_nbit.py: invalid syntax (_nbit.py, line 6)",
-        "_char_codes.py: invalid syntax (_char_codes.py, line 3)",
-        "_array_like.py: invalid syntax (_array_like.py, line 15)",
-        "_scalars.py: invalid syntax (_scalars.py, line 7)",
-        "mypy_plugin.py: invalid syntax (mypy_plugin.py, line 118)"
-      ],
-      "files_analyzed": 2072,
-      "function_lines": 636797,
-      "function_lines_ratio": 0.6563388323957511,
-      "mean_lines_per_function": 18.916822624246205,
-      "num_classes": 4949,
-      "num_functions": 33663,
+      "comment_lines": 56904,
+      "comment_lines_ratio": 0.05940004947916395,
+      "docs_lines": 192728,
+      "empty_lines": 142750,
+      "empty_lines_ratio": 0.14901161716488567,
+      "files_analyzed": 2168,
+      "function_lines": 611916,
+      "function_lines_ratio": 0.6387572170162394,
+      "mean_lines_per_function": 17.693615544760583,
+      "num_classes": 5141,
+      "num_functions": 34584,
       "pypi_version": "0.1.36",
-      "total_errors": 7,
-      "total_lines": 970226
+      "total_lines": 957979
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -52,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T10:28:30.504130Z",
+  "timestamp": "2026-12-23T10:28:35.282440Z",
   "workflow_status": {}
 }
