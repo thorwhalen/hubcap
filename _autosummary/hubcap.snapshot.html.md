@@ -35,7 +35,7 @@ True
 |-------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | [`SnapshotClient`](#hubcap.snapshot.SnapshotClient)(\*args, \*\*kwargs) | What [`snapshot_github()`](#hubcap.snapshot.snapshot_github) needs from GitHub. |
 
-### *class* hubcap.snapshot.GithubClient(token=None, , session=None)
+### *class* hubcap.snapshot.GithubClient(token=None, `*`, session=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

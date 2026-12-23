@@ -5,17 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-23 21:27 UTC** from commit <a href="https://github.com/thorwhalen/hubcap/commit/5cba53f15f2af88e198fdc8cc86ab972266a2c34"><code>5cba53f</code></a> on branch <code>master</code>, for **hubcap 0.1.32** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 01:50 UTC** from commit <a href="https://github.com/thorwhalen/hubcap/commit/80a1107195baae7d3a846607930d04f85fc27519"><code>80a1107</code></a> on branch <code>master</code>, for **hubcap 0.1.33** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.33) is behind the latest release on PyPI (0.1.34): `pip install hubcap` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hubcap/commit/5cba53f15f2af88e198fdc8cc86ab972266a2c34"><code>5cba53f15f2af88e198fdc8cc86ab972266a2c34</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hubcap/commit/80a1107195baae7d3a846607930d04f85fc27519"><code>80a1107195baae7d3a846607930d04f85fc27519</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,15 +28,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hubcap</code> |
-| Run | <a href="https://github.com/thorwhalen/hubcap/actions/runs/45269540469">45269540469</a> |
+| Run | <a href="https://github.com/thorwhalen/hubcap/actions/runs/51221913832">51221913832</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>5cba53f15f2af88e198fdc8cc86ab972266a2c34</code> (in the history of the built commit) |
+| Event commit | <code>80a1107195baae7d3a846607930d04f85fc27519</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.25 |
+| epythet | 0.2.26 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -53,14 +55,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hubcap/0.1.32/">0.1.32</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/hubcap/0.1.34/">0.1.34</a>, newer than the documented version (0.1.33).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 5cba53f15f2af88e198fdc8cc86ab972266a2c34
-pip install "epythet==0.2.25"
+git checkout 80a1107195baae7d3a846607930d04f85fc27519
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,12 +36,12 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=e11382f7" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e0e570cb"></script>
+    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.32" />
+  <meta name="docsearch:version" content="0.1.33" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -707,6 +707,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">operator</span><span class="w"> </span><span class="kn">import</span> <span class="n">attrgetter</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
 
@@ -1129,10 +1130,15 @@ window.runMermaid = runMermaid;</script>
 <div class="viewcode-block" id="ensure_folder_to_clone_into">
 <a class="viewcode-back" href="../../_autosummary/hubcap.util.html#hubcap.util.ensure_folder_to_clone_into">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ensure_folder_to_clone_into</span><span class="p">(</span><span class="n">folder_to_clone_into</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Return a folder to clone into. If not provided, create a temporary folder."""</span>
+<span class="w">    </span><span class="sd">"""Return a folder to clone into. If not provided, create a temporary folder.</span>
+
+<span class="sd">    A leading ``~`` is expanded. A name git would read as an option is refused.</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">folder_to_clone_into</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">folder_to_clone_into</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
-    <span class="k">return</span> <span class="n">folder_to_clone_into</span></div>
+        <span class="k">return</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
+    <span class="n">folder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">expanduser</span><span class="p">(</span><span class="n">folder_to_clone_into</span><span class="p">)</span>
+    <span class="n">_ensure_not_an_option</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="s2">"folder"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">folder_to_clone_into</span><span class="p">)(</span><span class="n">folder</span><span class="p">)</span>  <span class="c1"># a Path stays a Path</span></div>
 
 
 
@@ -1187,6 +1193,21 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1"># What may come before ``user/repo`` in a reference to a GitHub repository</span>
+<span class="n">_github_prefix_p</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"[A-Za-z0-9_-]+@github\.com:"</span>  <span class="c1"># SSH: git@github.com:</span>
+    <span class="sa">r</span><span class="s2">"|(?:"</span>
+    <span class="sa">r</span><span class="s2">"(?:(?:(?:git\+)?(?:https?|ssh)|git):)?//(?:[^/@\s]+@)?"</span>  <span class="c1"># scheme, user:token</span>
+    <span class="sa">r</span><span class="s2">"|git@"</span>
+    <span class="sa">r</span><span class="s2">")?(?:www\.)?(?:github\.com/)+"</span><span class="p">,</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">_github_full_name_p</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
+    <span class="sa">r</span><span class="s2">"[A-Za-z0-9_][A-Za-z0-9_.-]*"</span>  <span class="c1"># user or organization</span>
+    <span class="sa">r</span><span class="s2">"/(?!\.{1,2}$)[A-Za-z0-9_.][A-Za-z0-9_.-]*"</span>  <span class="c1"># repository</span>
+<span class="p">)</span>
+
+
 <div class="viewcode-block" id="ensure_full_name">
 <a class="viewcode-back" href="../../_autosummary/hubcap.util.html#hubcap.util.ensure_full_name">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ensure_full_name</span><span class="p">(</span><span class="n">repo</span><span class="p">:</span> <span class="n">RepoSpec</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1205,16 +1226,23 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    'thorwhalen/hubcap'</span>
 <span class="sd">    &gt;&gt;&gt; ensure_full_name('git@github.com:thorwhalen/hubcap.git')</span>
 <span class="sd">    'thorwhalen/hubcap'</span>
+
+<span class="sd">    Anything else is refused: another host or scheme, or a name GitHub doesn't allow.</span>
+
+<span class="sd">    &gt;&gt;&gt; ensure_full_name('https://example.com/thorwhalen/hubcap')</span>
+<span class="sd">    Traceback (most recent call last):</span>
+<span class="sd">      ...</span>
+<span class="sd">    ValueError: Couldn't (safely) parse 'https://example.com/thorwhalen/hubcap' as a repo full name</span>
 <span class="sd">    """</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-        <span class="n">repo</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"git@github.com:"</span><span class="p">)</span>
-        <span class="n">repo</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">".git"</span><span class="p">)</span>
-    <span class="n">suffix</span> <span class="o">=</span> <span class="n">ensure_url_suffix</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span>
-    <span class="n">slash_seperated</span> <span class="o">=</span> <span class="n">suffix</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">slash_seperated</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">return</span> <span class="n">suffix</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Couldn't (safely) parse </span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2"> as a repo full name"</span><span class="p">)</span></div>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">Repository</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">repo</span><span class="o">.</span><span class="n">full_name</span>
+    <span class="n">full_name</span> <span class="o">=</span> <span class="n">repo</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">prefix</span> <span class="o">:=</span> <span class="n">_github_prefix_p</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">full_name</span><span class="p">):</span>
+        <span class="n">full_name</span> <span class="o">=</span> <span class="n">full_name</span><span class="p">[</span><span class="n">prefix</span><span class="o">.</span><span class="n">end</span><span class="p">()</span> <span class="p">:]</span>
+    <span class="n">full_name</span> <span class="o">=</span> <span class="n">full_name</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">".git"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">_github_full_name_p</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">full_name</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Couldn't (safely) parse </span><span class="si">{</span><span class="n">repo</span><span class="si">!r}</span><span class="s2"> as a repo full name"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">full_name</span></div>
 
 
 
@@ -1276,7 +1304,12 @@ window.runMermaid = runMermaid;</script>
     <span class="n">command</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_GIT_COMMAND</span><span class="p">,</span>
     <span class="n">work_tree</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">git_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-<span class="p">):</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Make the argument list of a git command given as a string.</span>
+
+<span class="sd">    &gt;&gt;&gt; _build_git_command('commit -m "two words"')</span>
+<span class="sd">    ['git', 'commit', '-m', 'two words']</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">command</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"git "</span><span class="p">):</span>
         <span class="n">warn</span><span class="p">(</span>
             <span class="s2">"You don't need to start your command with 'git '. I know it's a git command. Removing that prefix"</span>
@@ -1293,15 +1326,13 @@ window.runMermaid = runMermaid;</script>
             <span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"git_dir doesn't end with `.git`: </span><span class="si">{</span><span class="n">git_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Commands that should not include --work-tree or --git-dir</span>
-    <span class="n">full_command</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"git"</span>
+    <span class="n">full_command</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"git"</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">work_tree</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">full_command</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">' --work-tree="</span><span class="si">{</span><span class="n">work_tree</span><span class="si">}</span><span class="s1">"'</span>
+        <span class="n">full_command</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--work-tree=</span><span class="si">{</span><span class="n">work_tree</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">git_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">full_command</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">' --git-dir="</span><span class="si">{</span><span class="n">git_dir</span><span class="si">}</span><span class="s1">"'</span>
+        <span class="n">full_command</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"--git-dir=</span><span class="si">{</span><span class="n">git_dir</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-    <span class="n">full_command</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">command</span><span class="si">}</span><span class="s2">"</span>
-
-    <span class="k">return</span> <span class="n">full_command</span>
+    <span class="k">return</span> <span class="n">full_command</span> <span class="o">+</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">command</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="git">
@@ -1315,6 +1346,10 @@ window.runMermaid = runMermaid;</script>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Launch git commands.</span>
 
+<span class="sd">    The command is split into arguments as a shell would (quotes and backslashes), but</span>
+<span class="sd">    there is no shell: no pipes, no ``&amp;&amp;``, no expansion of ``~``, ``*`` or variables.</span>
+<span class="sd">    Use ``shlex.join`` to make the command from a list of arguments.</span>
+
 <span class="sd">    :param command: git command (e.g. 'status', 'branch', 'commit -m "blah"', 'push', etc.)</span>
 <span class="sd">    :param work_tree: The work_tree directory (i.e. where the project is)</span>
 <span class="sd">    :param git_dir: The .git directory (usually, and by default, will be taken to be "{work_tree}/.git/"</span>
@@ -1326,18 +1361,42 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    git --git-dir=/path/to/my/directory/.git/ --work-tree=/path/to/my/directory/ add myFile</span>
 <span class="sd">    git --git-dir=/path/to/my/directory/.git/ --work-tree=/path/to/my/directory/ commit -m 'something'</span>
 <span class="sd">    """</span>
-    <span class="n">command_str</span> <span class="o">=</span> <span class="n">_build_git_command</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">work_tree</span><span class="p">,</span> <span class="n">git_dir</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">_build_git_command</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">work_tree</span><span class="p">,</span> <span class="n">git_dir</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">command_str</span><span class="p">,</span> <span class="n">shell</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
             <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">except</span> <span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">,</span> <span class="ne">FileNotFoundError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">suppress_errors</span><span class="p">:</span>
             <span class="k">return</span> <span class="s2">""</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="n">e</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_not_an_option</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return value, unless git would read it as an option."""</span>
+    <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"-"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"A </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> can't start with a dash: </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clone_command</span><span class="p">(</span>
+    <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">os</span><span class="o">.</span><span class="n">PathLike</span><span class="p">,</span> <span class="n">branch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The ``git`` command (string) to clone url into folder.</span>
+
+<span class="sd">    Links in the repository become small text files holding the link's target, so that</span>
+<span class="sd">    reading the clone never reads a file outside it.</span>
+
+<span class="sd">    &gt;&gt;&gt; _clone_command('https://github.com/o/r', 'my folder', 'dev')</span>
+<span class="sd">    "clone --config core.symlinks=false --branch dev -- https://github.com/o/r 'my folder'"</span>
+<span class="sd">    """</span>
+    <span class="n">options</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"--config"</span><span class="p">,</span> <span class="s2">"core.symlinks=false"</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">branch</span><span class="p">:</span>
+        <span class="n">options</span> <span class="o">+=</span> <span class="p">[</span><span class="s2">"--branch"</span><span class="p">,</span> <span class="n">_ensure_not_an_option</span><span class="p">(</span><span class="n">branch</span><span class="p">,</span> <span class="s2">"branch"</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">shlex</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">"clone"</span><span class="p">,</span> <span class="o">*</span><span class="n">options</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">fspath</span><span class="p">(</span><span class="n">folder</span><span class="p">)])</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_prep_git_clone_args</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
@@ -1353,6 +1412,8 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">git_clone</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Clone a GitHub repository, optionally specifying a branch.</span>
 
+<span class="sd">    Links in the repository are written as text files, not as links.</span>
+
 <span class="sd">    Args:</span>
 <span class="sd">        repo: Repository URL or identifier</span>
 <span class="sd">        clone_to_folder: Local folder to clone into (creates temp folder if None)</span>
@@ -1364,10 +1425,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span> <span class="o">=</span> <span class="n">_prep_git_clone_args</span><span class="p">(</span>
         <span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span>
     <span class="p">)</span>
-    <span class="k">if</span> <span class="n">branch</span><span class="p">:</span>
-        <span class="n">git</span><span class="p">(</span><span class="sa">f</span><span class="s2">"clone --branch </span><span class="si">{</span><span class="n">branch</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">repo_url</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">clone_to_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-        <span class="n">git</span><span class="p">(</span><span class="sa">f</span><span class="s2">"clone </span><span class="si">{</span><span class="n">repo_url</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">clone_to_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">git</span><span class="p">(</span><span class="n">_clone_command</span><span class="p">(</span><span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span><span class="p">))</span>
     <span class="k">return</span> <span class="n">clone_to_folder</span></div>
 
 
@@ -1376,7 +1434,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_prep_git_clone_args</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">git</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"clone </span><span class="si">{</span><span class="n">repo_url</span><span class="si">}</span><span class="s2">.wiki.git </span><span class="si">{</span><span class="n">clone_to_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="n">_clone_command</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo_url</span><span class="si">}</span><span class="s2">.wiki.git"</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">),</span>
             <span class="n">suppress_errors</span><span class="o">=</span><span class="n">suppress_errors</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -2116,8 +2174,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2129,7 +2187,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

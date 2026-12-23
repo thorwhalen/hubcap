@@ -37,7 +37,7 @@ Utils for hubcap.
 | [`Discussions`](#hubcap.util.Discussions)(repo, \*[, token, ...])   |    |
 |----------------------------------------------------------------------------------------|----|
 
-### *class* hubcap.util.Discussions(repo, , token=None, discussion_fields=('number', 'title', 'body', 'author', 'createdAt', 'updatedAt', 'comments'), \_max_discussions=100, \_max_comments=100, \_max_replies=100, cache=False, refresh=True)
+### *class* hubcap.util.Discussions(repo, `*`, token=None, discussion_fields=('number', 'title', 'body', 'author', 'createdAt', 'updatedAt', 'comments'), \_max_discussions=100, \_max_comments=100, \_max_replies=100, cache=False, refresh=True)
 
 Bases: `KvReader`
 
@@ -133,6 +133,8 @@ their full data including replies.
 
 Return a folder to clone into. If not provided, create a temporary folder.
 
+A leading `~` is expanded. A name git would read as an option is refused.
+
 ### hubcap.util.ensure_full_name(repo)
 
 Ensure we have a full name (user/repo string)
@@ -153,6 +155,15 @@ A clone URL’s `.git` suffix and the SSH form are understood too (#24):
 'thorwhalen/hubcap'
 >>> ensure_full_name('git@github.com:thorwhalen/hubcap.git')
 'thorwhalen/hubcap'
+```
+
+Anything else is refused: another host or scheme, or a name GitHub doesn’t allow.
+
+```pycon
+>>> ensure_full_name('https://example.com/thorwhalen/hubcap')
+Traceback (most recent call last):
+  ...
+ValueError: Couldn't (safely) parse 'https://example.com/thorwhalen/hubcap' as a repo full name
 ```
 
 * **Return type:**
@@ -210,7 +221,7 @@ Ensure a url suffix, that is, get rid of the (…)github.com prefix.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hubcap.util.generate_github_url(components, url_type=None, , prefer_explicit_url_type=True, ignore_extra_keys=True)
+### hubcap.util.generate_github_url(components, url_type=None, `*`, prefer_explicit_url_type=True, ignore_extra_keys=True)
 
 Generates a GitHub URL from the provided components dictionary.
 
@@ -375,7 +386,7 @@ property or a function to compute the value (the function needs to take a
 
 * **Parameters:**
   * **repo** (`Repository`) – Repository object or string identifier
-  * **repo_info** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'CHECK_AFTER_INIT_FLAG'`, `'allow_auto_merge'`, `'allow_forking'`, `'allow_merge_commit'`, `'allow_rebase_merge'`, `'allow_squash_merge'`, `'allow_update_branch'`, `'anonymous_access_enabled'`, `'api_version'`, `'archive_url'`, `'archived'`, `'assignees_url'`, `'blobs_url'`, `'branches_url'`, `'clone_url'`, `'code_of_conduct'`, `'collaborators_url'`, `'comments_url'`, `'commits_url'`, `'compare_url'`, `'completed'`, `'contents_url'`, `'contributors_url'`, `'created_at'`, `'custom_properties'`, `'default_branch'`, `'delete_branch_on_merge'`, `'deployments_url'`, `'description'`, `'disabled'`, `'downloads_url'`, `'etag'`, `'events_url'`, `'fork'`, `'forks'`, `'forks_count'`, `'forks_url'`, `'full_name'`, `'git_commits_url'`, `'git_refs_url'`, `'git_tags_url'`, `'git_url'`, `'has_discussions'`, `'has_downloads'`, `'has_issues'`, `'has_pages'`, `'has_projects'`, `'has_wiki'`, `'homepage'`, `'hooks_url'`, `'html_url'`, `'id'`, `'is_template'`, `'issue_comment_url'`, `'issue_events_url'`, `'issues_url'`, `'keys_url'`, `'labels_url'`, `'language'`, `'languages_url'`, `'last_modified'`, `'last_modified_datetime'`, `'license'`, `'master_branch'`, `'merge_commit_message'`, `'merge_commit_title'`, `'merges_url'`, `'milestones_url'`, `'mirror_url'`, `'name'`, `'network_count'`, `'node_id'`, `'notifications_url'`, `'open_issues'`, `'open_issues_count'`, `'organization'`, `'owner'`, `'parent'`, `'permissions'`, `'private'`, `'pulls_url'`, `'pushed_at'`, `'raw_data'`, `'raw_headers'`, `'releases_url'`, `'requester'`, `'role_name'`, `'security_and_analysis'`, `'size'`, `'source'`, `'squash_merge_commit_message'`, `'squash_merge_commit_title'`, `'ssh_url'`, `'stargazers_count'`, `'stargazers_url'`, `'starred_at'`, `'statuses_url'`, `'subscribers_count'`, `'subscribers_url'`, `'subscription_url'`, `'svn_url'`, `'tags_url'`, `'teams_url'`, `'temp_clone_token'`, `'template_repository'`, `'topics'`, `'trees_url'`, `'updated_at'`, `'url'`, `'use_squash_pr_title_as_default'`, `'visibility'`, `'watchers'`, `'watchers_count'`, `'web_commit_signoff_required'`]], [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'CHECK_AFTER_INIT_FLAG'`, `'allow_auto_merge'`, `'allow_forking'`, `'allow_merge_commit'`, `'allow_rebase_merge'`, `'allow_squash_merge'`, `'allow_update_branch'`, `'anonymous_access_enabled'`, `'api_version'`, `'archive_url'`, `'archived'`, `'assignees_url'`, `'blobs_url'`, `'branches_url'`, `'clone_url'`, `'code_of_conduct'`, `'collaborators_url'`, `'comments_url'`, `'commits_url'`, `'compare_url'`, `'completed'`, `'contents_url'`, `'contributors_url'`, `'created_at'`, `'custom_properties'`, `'default_branch'`, `'delete_branch_on_merge'`, `'deployments_url'`, `'description'`, `'disabled'`, `'downloads_url'`, `'etag'`, `'events_url'`, `'fork'`, `'forks'`, `'forks_count'`, `'forks_url'`, `'full_name'`, `'git_commits_url'`, `'git_refs_url'`, `'git_tags_url'`, `'git_url'`, `'has_discussions'`, `'has_downloads'`, `'has_issues'`, `'has_pages'`, `'has_projects'`, `'has_wiki'`, `'homepage'`, `'hooks_url'`, `'html_url'`, `'id'`, `'is_template'`, `'issue_comment_url'`, `'issue_events_url'`, `'issues_url'`, `'keys_url'`, `'labels_url'`, `'language'`, `'languages_url'`, `'last_modified'`, `'last_modified_datetime'`, `'license'`, `'master_branch'`, `'merge_commit_message'`, `'merge_commit_title'`, `'merges_url'`, `'milestones_url'`, `'mirror_url'`, `'name'`, `'network_count'`, `'node_id'`, `'notifications_url'`, `'open_issues'`, `'open_issues_count'`, `'organization'`, `'owner'`, `'parent'`, `'permissions'`, `'private'`, `'pulls_url'`, `'pushed_at'`, `'raw_data'`, `'raw_headers'`, `'releases_url'`, `'requester'`, `'role_name'`, `'security_and_analysis'`, `'size'`, `'source'`, `'squash_merge_commit_message'`, `'squash_merge_commit_title'`, `'ssh_url'`, `'stargazers_count'`, `'stargazers_url'`, `'starred_at'`, `'statuses_url'`, `'subscribers_count'`, `'subscribers_url'`, `'subscription_url'`, `'svn_url'`, `'tags_url'`, `'teams_url'`, `'temp_clone_token'`, `'template_repository'`, `'topics'`, `'trees_url'`, `'updated_at'`, `'url'`, `'use_squash_pr_title_as_default'`, `'visibility'`, `'watchers'`, `'watchers_count'`, `'web_commit_signoff_required'`]]], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Info fields to return (default returns standard fields)
+  * **repo_info** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'CHECK_AFTER_INIT_FLAG'`, `'allow_auto_merge'`, `'allow_forking'`, `'allow_merge_commit'`, `'allow_rebase_merge'`, `'allow_squash_merge'`, `'allow_update_branch'`, `'anonymous_access_enabled'`, `'api_version'`, `'archive_url'`, `'archived'`, `'assignees_url'`, `'blobs_url'`, `'branches_url'`, `'clone_url'`, `'code_of_conduct'`, `'collaborators_url'`, `'comments_url'`, `'commits_url'`, `'compare_url'`, `'completed'`, `'contents_url'`, `'contributors_url'`, `'created_at'`, `'current_rate_limits'`, `'custom_properties'`, `'default_branch'`, `'delete_branch_on_merge'`, `'deployments_url'`, `'description'`, `'disabled'`, `'downloads_url'`, `'etag'`, `'events_url'`, `'fork'`, `'forks'`, `'forks_count'`, `'forks_url'`, `'full_name'`, `'git_commits_url'`, `'git_refs_url'`, `'git_tags_url'`, `'git_url'`, `'has_discussions'`, `'has_downloads'`, `'has_issues'`, `'has_pages'`, `'has_projects'`, `'has_pull_requests'`, `'has_wiki'`, `'homepage'`, `'hooks_url'`, `'html_url'`, `'id'`, `'is_template'`, `'issue_comment_url'`, `'issue_events_url'`, `'issues_url'`, `'keys_url'`, `'labels_url'`, `'language'`, `'languages_url'`, `'last_modified'`, `'last_modified_datetime'`, `'license'`, `'master_branch'`, `'merge_commit_message'`, `'merge_commit_title'`, `'merges_url'`, `'milestones_url'`, `'mirror_url'`, `'name'`, `'network_count'`, `'node_id'`, `'notifications_url'`, `'open_issues'`, `'open_issues_count'`, `'organization'`, `'owner'`, `'parent'`, `'permissions'`, `'private'`, `'pull_request_creation_policy'`, `'pulls_url'`, `'pushed_at'`, `'rate_limit'`, `'raw_data'`, `'raw_headers'`, `'releases_url'`, `'requester'`, `'role_name'`, `'security_and_analysis'`, `'size'`, `'source'`, `'squash_merge_commit_message'`, `'squash_merge_commit_title'`, `'ssh_url'`, `'stargazers_count'`, `'stargazers_url'`, `'starred_at'`, `'statuses_url'`, `'subscribers_count'`, `'subscribers_url'`, `'subscription_url'`, `'svn_url'`, `'tags_url'`, `'teams_url'`, `'temp_clone_token'`, `'template_repository'`, `'topics'`, `'trees_url'`, `'updated_at'`, `'url'`, `'use_squash_pr_title_as_default'`, `'visibility'`, `'watchers'`, `'watchers_count'`, `'web_commit_signoff_required'`]], [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'CHECK_AFTER_INIT_FLAG'`, `'allow_auto_merge'`, `'allow_forking'`, `'allow_merge_commit'`, `'allow_rebase_merge'`, `'allow_squash_merge'`, `'allow_update_branch'`, `'anonymous_access_enabled'`, `'api_version'`, `'archive_url'`, `'archived'`, `'assignees_url'`, `'blobs_url'`, `'branches_url'`, `'clone_url'`, `'code_of_conduct'`, `'collaborators_url'`, `'comments_url'`, `'commits_url'`, `'compare_url'`, `'completed'`, `'contents_url'`, `'contributors_url'`, `'created_at'`, `'current_rate_limits'`, `'custom_properties'`, `'default_branch'`, `'delete_branch_on_merge'`, `'deployments_url'`, `'description'`, `'disabled'`, `'downloads_url'`, `'etag'`, `'events_url'`, `'fork'`, `'forks'`, `'forks_count'`, `'forks_url'`, `'full_name'`, `'git_commits_url'`, `'git_refs_url'`, `'git_tags_url'`, `'git_url'`, `'has_discussions'`, `'has_downloads'`, `'has_issues'`, `'has_pages'`, `'has_projects'`, `'has_pull_requests'`, `'has_wiki'`, `'homepage'`, `'hooks_url'`, `'html_url'`, `'id'`, `'is_template'`, `'issue_comment_url'`, `'issue_events_url'`, `'issues_url'`, `'keys_url'`, `'labels_url'`, `'language'`, `'languages_url'`, `'last_modified'`, `'last_modified_datetime'`, `'license'`, `'master_branch'`, `'merge_commit_message'`, `'merge_commit_title'`, `'merges_url'`, `'milestones_url'`, `'mirror_url'`, `'name'`, `'network_count'`, `'node_id'`, `'notifications_url'`, `'open_issues'`, `'open_issues_count'`, `'organization'`, `'owner'`, `'parent'`, `'permissions'`, `'private'`, `'pull_request_creation_policy'`, `'pulls_url'`, `'pushed_at'`, `'rate_limit'`, `'raw_data'`, `'raw_headers'`, `'releases_url'`, `'requester'`, `'role_name'`, `'security_and_analysis'`, `'size'`, `'source'`, `'squash_merge_commit_message'`, `'squash_merge_commit_title'`, `'ssh_url'`, `'stargazers_count'`, `'stargazers_url'`, `'starred_at'`, `'statuses_url'`, `'subscribers_count'`, `'subscribers_url'`, `'subscription_url'`, `'svn_url'`, `'tags_url'`, `'teams_url'`, `'temp_clone_token'`, `'template_repository'`, `'topics'`, `'trees_url'`, `'updated_at'`, `'url'`, `'use_squash_pr_title_as_default'`, `'visibility'`, `'watchers'`, `'watchers_count'`, `'web_commit_signoff_required'`]]], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Info fields to return (default returns standard fields)
   * **refresh** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, fetches fresh data from GitHub and caches it.
     If False, returns cached data if available, otherwise fetches and caches.
   * **token** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – GitHub token for authentication. If None and use_auth=True, will use
@@ -383,9 +394,13 @@ property or a function to compute the value (the function needs to take a
   * **use_auth** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True (default), uses authenticated requests to avoid rate limits.
     Set to False to make unauthenticated requests.
 
-### hubcap.util.git(command='status', , work_tree=None, git_dir=None, suppress_errors=False)
+### hubcap.util.git(command='status', `*`, work_tree=None, git_dir=None, suppress_errors=False)
 
 Launch git commands.
+
+The command is split into arguments as a shell would (quotes and backslashes), but
+there is no shell: no pipes, no `&&`, no expansion of `~`, `*` or variables.
+Use `shlex.join` to make the command from a list of arguments.
 
 * **Parameters:**
   * **command** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – git command (e.g. ‘status’, ‘branch’, ‘commit -m “blah”’, ‘push’, etc.)
@@ -398,6 +413,8 @@ Launch git commands.
 ### hubcap.util.git_clone(repo, clone_to_folder=None, branch=None)
 
 Clone a GitHub repository, optionally specifying a branch.
+
+Links in the repository are written as text files, not as links.
 
 * **Parameters:**
   * **repo** – Repository URL or identifier
@@ -450,7 +467,7 @@ b'"2021-01-15T22:34:10+00:00"'
 b'{"created_at": "2021-01-15T22:34:10+00:00", "name": "test"}'
 ```
 
-### hubcap.util.parse_github_url(url, , include_url_type=True)
+### hubcap.util.parse_github_url(url, `*`, include_url_type=True)
 
 Parses a GitHub URL and returns a dictionary of its components.
 
@@ -486,7 +503,7 @@ The returned dict includes a “url_type” field that indicates the type of the
 {'username': 'username', 'repository': 'repo', 'url_type': 'clone_url'}
 ```
 
-### hubcap.util.replace_relative_urls(markdown_str, root_url, , relative_url_pattern='(!?\\\\[.\*?\\\\]\\\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]\*)(\\\\))|(<img\\\\s+[^>]\*src=")((?!http[s]?://|ftp://|mailto:|#|/)[^"]\*)(")')
+### hubcap.util.replace_relative_urls(markdown_str, root_url, `*`, relative_url_pattern='(!?\\\\[.\*?\\\\]\\\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]\*)(\\\\))|(<img\\\\s+[^>]\*src=")((?!http[s]?://|ftp://|mailto:|#|/)[^"]\*)(")')
 
 Replace relative URLs in a markdown string with absolute URLs based on the root_url.
 

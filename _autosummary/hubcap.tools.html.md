@@ -87,14 +87,14 @@ For example:
 > - Issues: ~/.local/share/hubcap/repos/thorwhalen/hubcap/issues/4.json
 > - CI: ~/.local/share/hubcap/repos/thorwhalen/hubcap/ci_info.json
 
-### hubcap.tools.add_repos_to_team(repositories, team, , action='add_to_repo', org, wait_s=1)
+### hubcap.tools.add_repos_to_team(repositories, team, `*`, action='add_to_repo', org, wait_s=1)
 
 Add a list of repositories to a team with read permission
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hubcap.tools.copy_discussion(source_discussion_url, target_repo_url, , target_category_name='General')
+### hubcap.tools.copy_discussion(source_discussion_url, target_repo_url, `*`, target_category_name='General')
 
 Copies a discussion from a source URL to a target repository URL.
 Attempts to preserve content and provide context for original authors/timestamps.
@@ -127,7 +127,7 @@ Fetches GitHub commits for a specific author within a given date range.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### hubcap.tools.get_ci_info(repo, , refresh=False, token=None)
+### hubcap.tools.get_ci_info(repo, `*`, refresh=False, token=None)
 
 Get CI (GitHub Actions) info for a repository, with caching.
 
@@ -168,7 +168,7 @@ Return a GitHub token from common env var names, or None if not set.
 
 Gets the GraphQL node ID of a repository.
 
-### hubcap.tools.notebook_to_markdown(notebook_path, output_dir=None, repo_root_url=None, , image_relative_dir='')
+### hubcap.tools.notebook_to_markdown(notebook_path, output_dir=None, repo_root_url=None, `*`, image_relative_dir='')
 
 Convert a Jupyter notebook to Markdown and optionally post-process the output.
 
@@ -226,7 +226,7 @@ Post-process Markdown content generated from a notebook.
 * **Return type:**
   [*str*](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hubcap.tools.rm_repos_from_team(repositories, team, , action='remove_from_repos', org, wait_s=1)
+### hubcap.tools.rm_repos_from_team(repositories, team, `*`, action='remove_from_repos', org, wait_s=1)
 
 Add a list of repositories to a team with read permission
 
@@ -237,7 +237,7 @@ Add a list of repositories to a team with read permission
 
 Executes a GraphQL query against the GitHub API.
 
-### hubcap.tools.team_repositories_action(repositories, team, , action, org, wait_s=1)
+### hubcap.tools.team_repositories_action(repositories, team, `*`, action, org, wait_s=1)
 
 Add a list of repositories to a team with read permission
 

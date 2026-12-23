@@ -167,7 +167,7 @@ Get org/repo stub from git remote URL.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hubcap.casting.normalize_project(project, , to_kind='local_proj_folder')
+### hubcap.casting.normalize_project(project, `*`, to_kind='local_proj_folder')
 
 Normalize any project reference to the desired kind.
 
@@ -293,7 +293,7 @@ Convert any project reference to org/repo stub.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hubcap.casting.to_github_url(project, , ssh=True)
+### hubcap.casting.to_github_url(project, `*`, ssh=True)
 
 Convert any project reference to GitHub URL.
 

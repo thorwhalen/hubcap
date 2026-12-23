@@ -2,7 +2,6 @@
 
 > A dol (i.e. dict-like) interface to github
 
-
 ## Pages in this subsection
 
 - [hubcap](hubcap.html.md): The simplest facade to github data.
