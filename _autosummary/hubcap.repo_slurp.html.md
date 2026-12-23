@@ -67,7 +67,7 @@ relative path of two parts that does not exist is looked for on GitHub.
 If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., [https://github.com/user/repo/tree/branch/path](https://github.com/user/repo/tree/branch/path)), the function will:
 
-- Clone the specified branch
+- Clone the specified branch (its name may have slashes)
 - Return the path to the subfolder if a path is specified
 
 * **Return type:**
@@ -134,11 +134,12 @@ joins them. Give a `kv_to_text` to have the mapping’s values formatted instead
 > Clone a git repository and aggregate all file contents into a string.
 
 > Args:
-> : repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
->   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
+> : repo (str): The GitHub repository in the format ‘owner/repo’ or github url, or a local
+>   : folder, whose `.md` files are listed once though they may be its wiki too.
 >   <br/>
->   > The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
->   > ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
+>   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
+>   : The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+>     ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
 
 > Returns:
 > : str: A string with all file contents.

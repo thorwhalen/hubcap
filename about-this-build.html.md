@@ -1,17 +1,19 @@
 # About this build
 
-This documentation was built on **2026-12-23 13:04 UTC** from commit 3727337 on branch master, for **hubcap 0.1.39** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:17 UTC** from commit d8deafe on branch master, for **hubcap 0.1.39** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.39) is behind the latest release on PyPI (0.1.40): `pip install hubcap` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 372733794953a62e098e972daf4fb563e2a7eff4 |
+| Commit              | d8deafe632303d7a6019d79190fdc502008ea26f |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.39                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/hubcap     |
 
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51338693814                                                                   |
+| Run          | 51353413072                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | f72f7eb5553ea6007e01942c9edc232628ce02fc (in the history of the built commit) |
+| Event commit | d8deafe632303d7a6019d79190fdc502008ea26f (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.39, the same as the documented version.
+Latest release: 0.1.40, newer than the documented version (0.1.39).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 372733794953a62e098e972daf4fb563e2a7eff4
+git checkout d8deafe632303d7a6019d79190fdc502008ea26f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

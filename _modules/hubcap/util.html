@@ -1299,6 +1299,14 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    &gt;&gt;&gt; split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')</span>
 <span class="sd">    ('https://github.com/thorwhalen/hubcap', 'dev', 'docs')</span>
 
+<span class="sd">    What a browser adds to the address is left out:</span>
+
+<span class="sd">    &gt;&gt;&gt; split_repo_reference('https://github.com/thorwhalen/hubcap/tree/dev?tab=readme#use')</span>
+<span class="sd">    ('https://github.com/thorwhalen/hubcap', 'dev', None)</span>
+
+<span class="sd">    A branch may have slashes, which the text does not tell from those of the path: only</span>
+<span class="sd">    its first part is taken for the branch. :func:`branch_and_path_candidates` has the others.</span>
+
 <span class="sd">    An absolute path is not a repository, though it may have two parts:</span>
 
 <span class="sd">    &gt;&gt;&gt; split_repo_reference('/home/me')</span>
@@ -1312,6 +1320,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">prefix</span> <span class="o">=</span> <span class="n">_github_prefix_p</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">reference</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">prefix</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Not a reference to a GitHub repository: </span><span class="si">{</span><span class="n">repo</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">prefix</span><span class="p">:</span>
+        <span class="n">reference</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[?#]"</span><span class="p">,</span> <span class="n">reference</span><span class="p">,</span> <span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">reference</span><span class="p">),</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
     <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># there is more than the repository</span>
@@ -1320,6 +1330,29 @@ window.runMermaid = runMermaid;</script>
         <span class="n">parts</span> <span class="o">=</span> <span class="n">parse_github_url</span><span class="p">(</span><span class="n">reference</span><span class="p">)</span>
         <span class="n">full_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">parts</span><span class="p">[</span><span class="s1">'username'</span><span class="p">]</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">parts</span><span class="p">[</span><span class="s1">'repository'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">return</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">full_name</span><span class="p">),</span> <span class="n">parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"branch"</span><span class="p">),</span> <span class="n">parts</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"path"</span><span class="p">)</span></div>
+
+
+
+<div class="viewcode-block" id="branch_and_path_candidates">
+<a class="viewcode-back" href="../../_autosummary/hubcap.util.html#hubcap.util.branch_and_path_candidates">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">branch_and_path_candidates</span><span class="p">(</span>
+    <span class="n">branch</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]:</span>
+<span class="w">    </span><span class="sd">"""The branches and paths that ``/tree/&lt;branch&gt;/&lt;path&gt;`` may mean, the shortest branch first.</span>
+
+<span class="sd">    At most one of the branches exists: git allows no branch ``feature/x`` beside a branch</span>
+<span class="sd">    ``feature``. (A tag of the shorter name may, and then it is the one that is read.)</span>
+
+<span class="sd">    &gt;&gt;&gt; branch_and_path_candidates('feature', 'x/docs')</span>
+<span class="sd">    [('feature', 'x/docs'), ('feature/x', 'docs'), ('feature/x/docs', None)]</span>
+<span class="sd">    &gt;&gt;&gt; branch_and_path_candidates(None, None)</span>
+<span class="sd">    [(None, None)]</span>
+<span class="sd">    """</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">part</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="p">(</span><span class="n">path</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">if</span> <span class="n">part</span><span class="p">]</span>
+    <span class="k">return</span> <span class="p">[</span>
+        <span class="p">(</span><span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">branch</span><span class="p">,</span> <span class="o">*</span><span class="n">parts</span><span class="p">[:</span><span class="n">n</span><span class="p">]])</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="n">branch</span><span class="p">,</span> <span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="n">n</span><span class="p">:])</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">]</span></div>
 
 
 
@@ -1405,6 +1438,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">work_tree</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">git_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">suppress_errors</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">env</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Launch git commands.</span>
 
@@ -1415,6 +1449,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    :param command: git command (e.g. 'status', 'branch', 'commit -m "blah"', 'push', etc.)</span>
 <span class="sd">    :param work_tree: The work_tree directory (i.e. where the project is)</span>
 <span class="sd">    :param git_dir: The .git directory (usually, and by default, will be taken to be "{work_tree}/.git/"</span>
+<span class="sd">    :param env: Environment variables to add to those of this process</span>
 <span class="sd">    :param suppress_errors: If True, suppress errors and return an empty string or None.</span>
 <span class="sd">    :return: What ever the command line returns (decoded to string), or an empty string/None if errors are suppressed.</span>
 <span class="sd">    """</span>
@@ -1425,7 +1460,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    """</span>
     <span class="n">args</span> <span class="o">=</span> <span class="n">_build_git_command</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">work_tree</span><span class="p">,</span> <span class="n">git_dir</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">args</span><span class="p">)</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">check_output</span><span class="p">(</span><span class="n">args</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">env</span> <span class="ow">or</span> <span class="p">{})})</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">):</span>
             <span class="n">r</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
         <span class="k">return</span> <span class="n">r</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
@@ -1442,6 +1477,11 @@ window.runMermaid = runMermaid;</script>
     <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"-"</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"A </span><span class="si">{</span><span class="n">kind</span><span class="si">}</span><span class="s2"> can't start with a dash: </span><span class="si">{</span><span class="n">value</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="c1"># A repository that does not exist looks to git like a private one: it would ask for a user</span>
+<span class="c1"># name, in a terminal that maybe nobody watches. A caller who does sets the variable to 1.</span>
+<span class="n">_NO_QUESTIONS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"GIT_TERMINAL_PROMPT"</span><span class="p">:</span> <span class="s2">"0"</span><span class="p">}</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_clone_command</span><span class="p">(</span>
@@ -1474,7 +1514,9 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">git_clone</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Clone a GitHub repository, optionally specifying a branch.</span>
 
-<span class="sd">    Links in the repository are written as text files, not as links.</span>
+<span class="sd">    Links in the repository are written as text files, not as links. Git asks for no user</span>
+<span class="sd">    name or password in the terminal, unless ``GIT_TERMINAL_PROMPT=1`` is set: a private</span>
+<span class="sd">    repository needs credentials that git has already.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        repo: Repository URL or identifier</span>
@@ -1487,8 +1529,18 @@ window.runMermaid = runMermaid;</script>
     <span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span> <span class="o">=</span> <span class="n">_prep_git_clone_args</span><span class="p">(</span>
         <span class="n">repo</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span>
     <span class="p">)</span>
-    <span class="n">git</span><span class="p">(</span><span class="n">_clone_command</span><span class="p">(</span><span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span><span class="p">))</span>
+    <span class="n">git</span><span class="p">(</span><span class="n">_clone_command</span><span class="p">(</span><span class="n">repo_url</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">,</span> <span class="n">branch</span><span class="p">),</span> <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">_NO_QUESTIONS</span><span class="p">,</span> <span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">})</span>
     <span class="k">return</span> <span class="n">clone_to_folder</span></div>
+
+
+
+<div class="viewcode-block" id="remote_branches">
+<a class="viewcode-back" href="../../_autosummary/hubcap.util.html#hubcap.util.remote_branches">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">remote_branches</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The names of the branches and tags of a GitHub repository; none when git cannot tell."""</span>
+    <span class="n">command</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="s2">"ls-remote"</span><span class="p">,</span> <span class="s2">"--refs"</span><span class="p">,</span> <span class="s2">"--heads"</span><span class="p">,</span> <span class="s2">"--tags"</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">ensure_github_url</span><span class="p">(</span><span class="n">repo</span><span class="p">)])</span>
+    <span class="n">refs</span> <span class="o">=</span> <span class="n">git</span><span class="p">(</span><span class="n">command</span><span class="p">,</span> <span class="n">suppress_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">_NO_QUESTIONS</span><span class="p">,</span> <span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">})</span>
+    <span class="k">return</span> <span class="p">{</span><span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">2</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">refs</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">count</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">}</span></div>
 
 
 
@@ -1498,6 +1550,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">git</span><span class="p">(</span>
             <span class="n">_clone_command</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">repo_url</span><span class="si">}</span><span class="s2">.wiki.git"</span><span class="p">,</span> <span class="n">clone_to_folder</span><span class="p">),</span>
             <span class="n">suppress_errors</span><span class="o">=</span><span class="n">suppress_errors</span><span class="p">,</span>
+            <span class="n">env</span><span class="o">=</span><span class="p">{</span><span class="o">**</span><span class="n">_NO_QUESTIONS</span><span class="p">,</span> <span class="o">**</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">},</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">args</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span> <span class="o">==</span> <span class="mi">128</span><span class="p">:</span>

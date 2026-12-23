@@ -473,7 +473,7 @@ relative path of two parts that does not exist is looked for on GitHub.</p>
 <p>If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., <a class="github reference external" href="https://github.com/user/repo/tree/branch/path">user/repo</a>), the function will:</p>
 <ul class="simple">
-<li><p>Clone the specified branch</p></li>
+<li><p>Clone the specified branch (its name may have slashes)</p></li>
 <li><p>Return the path to the subfolder if a path is specified</p></li>
 </ul>
 <dl class="field-list simple">
@@ -567,13 +567,14 @@ joins them. Give a <code class="docutils literal notranslate"><span class="pre">
 <span class="sig-prename descclassname"><span class="pre">hubcap.repo_slurp.</span></span><span class="sig-name descname"><span class="pre">repo_text_aggregate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">('files'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'wiki'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">'discussions')</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">github_repo_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">github_repo_mapping&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_from_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">text_from_mapping&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/repo_slurp.html#repo_text_aggregate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.repo_slurp.repo_text_aggregate" title="Link to this definition">#</a></dt>
 <dd><blockquote>
 <div><p>Clone a git repository and aggregate all file contents into a string.</p>
-<dl>
-<dt>Args:</dt><dd><p>repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
-kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):</p>
-<blockquote>
-<div><p>The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+<dl class="simple">
+<dt>Args:</dt><dd><dl class="simple">
+<dt>repo (str): The GitHub repository in the format ‘owner/repo’ or github url, or a local</dt><dd><p>folder, whose <code class="docutils literal notranslate"><span class="pre">.md</span></code> files are listed once though they may be its wiki too.</p>
+</dd>
+<dt>kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):</dt><dd><p>The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
 ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).</p>
-</div></blockquote>
+</dd>
+</dl>
 </dd>
 <dt>Returns:</dt><dd><p>str: A string with all file contents.</p>
 </dd>

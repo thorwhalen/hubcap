@@ -1,4 +1,4 @@
-> built 2026-12-23 13:04 UTC from 3727337 (master) · hubcap 0.1.39. Details: build_info.json
+> built 2026-12-23 14:17 UTC from d8deafe (master) · hubcap 0.1.39. Details: build_info.json
 
 # index.html.md
 
@@ -1423,7 +1423,7 @@ relative path of two parts that does not exist is looked for on GitHub.
 If the repo is a GitHub URL with a branch and/or path specification,
 (e.g., [https://github.com/user/repo/tree/branch/path](https://github.com/user/repo/tree/branch/path)), the function will:
 
-- Clone the specified branch
+- Clone the specified branch (its name may have slashes)
 - Return the path to the subfolder if a path is specified
 
 * **Return type:**
@@ -1490,11 +1490,12 @@ joins them. Give a `kv_to_text` to have the mapping’s values formatted instead
 > Clone a git repository and aggregate all file contents into a string.
 
 > Args:
-> : repo (str): The GitHub repository in the format ‘owner/repo’ or github url.
->   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
+> : repo (str): The GitHub repository in the format ‘owner/repo’ or github url, or a local
+>   : folder, whose `.md` files are listed once though they may be its wiki too.
 >   <br/>
->   > The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
->   > ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
+>   kinds (Union[CloneKinds, Iterable[CloneKinds]], optional):
+>   : The kind or kinds of content to aggregate: ‘files’, ‘wiki’, ‘discussions’,
+>     ‘issues’ (the open ones). Defaults to (‘files’, ‘wiki’, ‘discussions’).
 
 > Returns:
 > : str: A string with all file contents.
@@ -1923,36 +1924,38 @@ Utils for hubcap.
 
 ### Functions
 
-| [`absolutize_urls`](_autosummary/hubcap.util.html.md#hubcap.util.absolutize_urls)(markdown, root_url, \*[, ...])    | Make the relative URLs of a markdown text absolute; the text is never a path.        |
-|----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [`cached_github_object`](_autosummary/hubcap.util.html.md#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                |
-| [`create_markdown_from_discussion_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_discussion_jdict)(jdict)      | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
-| [`create_markdown_from_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_jdict)(jdict)                 | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
-| `defaulted_itemgetter`(d, k, default)                                                              |                                                                                      |
-| [`ensure_folder_to_clone_into`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_folder_to_clone_into)([...])                | Return a folder to clone into.                                                       |
-| [`ensure_full_name`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_full_name)(repo)                            | Ensure we have a full name (user/repo string)                                        |
-| [`ensure_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_github_url)(user_repo_str[, prefix])        | Ensure a string to a github url                                                      |
-| `ensure_no_slash_suffix`(s)                                                                        |                                                                                      |
-| [`ensure_repo_obj`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_repo_obj)(repo)                             | Ensure a Repository object.                                                          |
-| `ensure_slash_suffix`(s)                                                                           |                                                                                      |
-| [`ensure_url_suffix`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_url_suffix)(url)                            | Ensure a url suffix, that is, get rid of the (...)github.com prefix.                 |
-| [`generate_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.generate_github_url)(components[, url_type, ...])  | Generates a GitHub URL from the provided components dictionary.                      |
-| [`get_repository_info`](_autosummary/hubcap.util.html.md#hubcap.util.get_repository_info)(repo[, repo_info, ...])       | Get info about a repository.                                                         |
-| [`git`](_autosummary/hubcap.util.html.md#hubcap.util.git)([command, work_tree, git_dir, ...])           | Launch git commands.                                                                 |
-| [`git_clone`](_autosummary/hubcap.util.html.md#hubcap.util.git_clone)(repo[, clone_to_folder, branch])        | Clone a GitHub repository, optionally specifying a branch.                           |
-| `git_wiki_clone`(repo[, clone_to_folder, ...])                                                     |                                                                                      |
-| [`github_file_contents`](_autosummary/hubcap.util.html.md#hubcap.util.github_file_contents)(file_url, \*[, egress])      | Fetches the contents of a file from a GitHub repository.                             |
-| [`github_json_deserializer`](_autosummary/hubcap.util.html.md#hubcap.util.github_json_deserializer)(data)                    | Decode JSON bytes back to Python objects.                                            |
-| [`github_json_serializer`](_autosummary/hubcap.util.html.md#hubcap.util.github_json_serializer)(obj)                       | Prepare objects for JSON serialization, handling GitHub API objects and datetime.    |
-| `github_object`([token])                                                                           |                                                                                      |
-| `github_repo_object`(repo_stub, \*[, token])                                                       |                                                                                      |
-| `github_token`([token])                                                                            |                                                                                      |
-| `is_url_components`(d)                                                                             |                                                                                      |
-| [`is_within`](_autosummary/hubcap.util.html.md#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                  |
-| [`parse_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                      |
-| [`replace_relative_urls`](_autosummary/hubcap.util.html.md#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url. |
-| [`split_repo_reference`](_autosummary/hubcap.util.html.md#hubcap.util.split_repo_reference)(repo)                        | The repository's URL, and the branch and path that the reference names (or None).    |
-| [`transform_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.              |
+| [`absolutize_urls`](_autosummary/hubcap.util.html.md#hubcap.util.absolutize_urls)(markdown, root_url, \*[, ...])    | Make the relative URLs of a markdown text absolute; the text is never a path.            |
+|----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`branch_and_path_candidates`](_autosummary/hubcap.util.html.md#hubcap.util.branch_and_path_candidates)(branch, path)          | The branches and paths that `/tree/<branch>/<path>` may mean, the shortest branch first. |
+| [`cached_github_object`](_autosummary/hubcap.util.html.md#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                    |
+| [`create_markdown_from_discussion_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_discussion_jdict)(jdict)      | Creates a markdown representation of a discussion or issue (metadata json-dict).         |
+| [`create_markdown_from_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_jdict)(jdict)                 | Creates a markdown representation of a discussion or issue (metadata json-dict).         |
+| `defaulted_itemgetter`(d, k, default)                                                              |                                                                                          |
+| [`ensure_folder_to_clone_into`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_folder_to_clone_into)([...])                | Return a folder to clone into.                                                           |
+| [`ensure_full_name`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_full_name)(repo)                            | Ensure we have a full name (user/repo string)                                            |
+| [`ensure_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_github_url)(user_repo_str[, prefix])        | Ensure a string to a github url                                                          |
+| `ensure_no_slash_suffix`(s)                                                                        |                                                                                          |
+| [`ensure_repo_obj`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_repo_obj)(repo)                             | Ensure a Repository object.                                                              |
+| `ensure_slash_suffix`(s)                                                                           |                                                                                          |
+| [`ensure_url_suffix`](_autosummary/hubcap.util.html.md#hubcap.util.ensure_url_suffix)(url)                            | Ensure a url suffix, that is, get rid of the (...)github.com prefix.                     |
+| [`generate_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.generate_github_url)(components[, url_type, ...])  | Generates a GitHub URL from the provided components dictionary.                          |
+| [`get_repository_info`](_autosummary/hubcap.util.html.md#hubcap.util.get_repository_info)(repo[, repo_info, ...])       | Get info about a repository.                                                             |
+| [`git`](_autosummary/hubcap.util.html.md#hubcap.util.git)([command, work_tree, git_dir, ...])           | Launch git commands.                                                                     |
+| [`git_clone`](_autosummary/hubcap.util.html.md#hubcap.util.git_clone)(repo[, clone_to_folder, branch])        | Clone a GitHub repository, optionally specifying a branch.                               |
+| `git_wiki_clone`(repo[, clone_to_folder, ...])                                                     |                                                                                          |
+| [`github_file_contents`](_autosummary/hubcap.util.html.md#hubcap.util.github_file_contents)(file_url, \*[, egress])      | Fetches the contents of a file from a GitHub repository.                                 |
+| [`github_json_deserializer`](_autosummary/hubcap.util.html.md#hubcap.util.github_json_deserializer)(data)                    | Decode JSON bytes back to Python objects.                                                |
+| [`github_json_serializer`](_autosummary/hubcap.util.html.md#hubcap.util.github_json_serializer)(obj)                       | Prepare objects for JSON serialization, handling GitHub API objects and datetime.        |
+| `github_object`([token])                                                                           |                                                                                          |
+| `github_repo_object`(repo_stub, \*[, token])                                                       |                                                                                          |
+| `github_token`([token])                                                                            |                                                                                          |
+| `is_url_components`(d)                                                                             |                                                                                          |
+| [`is_within`](_autosummary/hubcap.util.html.md#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                      |
+| [`parse_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                          |
+| [`remote_branches`](_autosummary/hubcap.util.html.md#hubcap.util.remote_branches)(repo)                             | The names of the branches and tags of a GitHub repository; none when git cannot tell.    |
+| [`replace_relative_urls`](_autosummary/hubcap.util.html.md#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url.     |
+| [`split_repo_reference`](_autosummary/hubcap.util.html.md#hubcap.util.split_repo_reference)(repo)                        | The repository's URL, and the branch and path that the reference names (or None).        |
+| [`transform_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.                  |
 
 ### Classes
 
@@ -2032,6 +2035,23 @@ Make the relative URLs of a markdown text absolute; the text is never a path.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### hubcap.util.branch_and_path_candidates(branch, path)
+
+The branches and paths that `/tree/<branch>/<path>` may mean, the shortest branch first.
+
+At most one of the branches exists: git allows no branch `feature/x` beside a branch
+`feature`. (A tag of the shorter name may, and then it is the one that is read.)
+
+```pycon
+>>> branch_and_path_candidates('feature', 'x/docs')
+[('feature', 'x/docs'), ('feature/x', 'docs'), ('feature/x/docs', None)]
+>>> branch_and_path_candidates(None, None)
+[(None, None)]
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]]
 
 ### hubcap.util.cached_github_object()
 
@@ -2328,7 +2348,7 @@ property or a function to compute the value (the function needs to take a
   * **use_auth** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True (default), uses authenticated requests to avoid rate limits.
     Set to False to make unauthenticated requests.
 
-### hubcap.util.git(command='status', `*`, work_tree=None, git_dir=None, suppress_errors=False)
+### hubcap.util.git(command='status', `*`, work_tree=None, git_dir=None, suppress_errors=False, env=None)
 
 Launch git commands.
 
@@ -2340,6 +2360,7 @@ Use `shlex.join` to make the command from a list of arguments.
   * **command** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – git command (e.g. ‘status’, ‘branch’, ‘commit -m “blah”’, ‘push’, etc.)
   * **work_tree** – The work_tree directory (i.e. where the project is)
   * **git_dir** – The .git directory (usually, and by default, will be taken to be “{work_tree}/.git/”
+  * **env** – Environment variables to add to those of this process
   * **suppress_errors** – If True, suppress errors and return an empty string or None.
 * **Returns:**
   What ever the command line returns (decoded to string), or an empty string/None if errors are suppressed.
@@ -2348,7 +2369,9 @@ Use `shlex.join` to make the command from a list of arguments.
 
 Clone a GitHub repository, optionally specifying a branch.
 
-Links in the repository are written as text files, not as links.
+Links in the repository are written as text files, not as links. Git asks for no user
+name or password in the terminal, unless `GIT_TERMINAL_PROMPT=1` is set: a private
+repository needs credentials that git has already.
 
 * **Parameters:**
   * **repo** – Repository URL or identifier
@@ -2449,6 +2472,13 @@ The returned dict includes a “url_type” field that indicates the type of the
 {'username': 'username', 'repository': 'repo', 'url_type': 'clone_url'}
 ```
 
+### hubcap.util.remote_branches(repo)
+
+The names of the branches and tags of a GitHub repository; none when git cannot tell.
+
+* **Return type:**
+  [`set`](https://docs.python.org/3/builtins/stdtypes.html#set)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
 ### hubcap.util.replace_relative_urls(markdown_str, root_url, `*`, relative_url_pattern='(!?\\\\[.\*?\\\\]\\\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]\*)(\\\\))|(<img\\\\s+[^>]\*src=")((?!http[s]?://|ftp://|mailto:|#|/)[^"]\*)(")')
 
 Replace relative URLs in a markdown string with absolute URLs based on the root_url.
@@ -2495,6 +2525,16 @@ The repository’s URL, and the branch and path that the reference names (or Non
 >>> split_repo_reference('github.com/thorwhalen/hubcap/tree/dev/docs')
 ('https://github.com/thorwhalen/hubcap', 'dev', 'docs')
 ```
+
+What a browser adds to the address is left out:
+
+```pycon
+>>> split_repo_reference('https://github.com/thorwhalen/hubcap/tree/dev?tab=readme#use')
+('https://github.com/thorwhalen/hubcap', 'dev', None)
+```
+
+A branch may have slashes, which the text does not tell from those of the path: only
+its first part is taken for the branch. [`branch_and_path_candidates()`](_autosummary/hubcap.util.html.md#hubcap.util.branch_and_path_candidates) has the others.
 
 An absolute path is not a repository, though it may have two parts:
 
@@ -2550,18 +2590,20 @@ Transforms a GitHub URL to another type, updating components as needed.
 
 # About this build
 
-This documentation was built on **2026-12-23 13:04 UTC** from commit 3727337 on branch master, for **hubcap 0.1.39** (from pyproject.toml).
+This documentation was built on **2026-12-23 14:17 UTC** from commit d8deafe on branch master, for **hubcap 0.1.39** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.39) is behind the latest release on PyPI (0.1.40): `pip install hubcap` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 372733794953a62e098e972daf4fb563e2a7eff4 |
+| Commit              | d8deafe632303d7a6019d79190fdc502008ea26f |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.39                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/thorwhalen/hubcap     |
 
@@ -2570,9 +2612,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51338693814                                                                   |
+| Run          | 51353413072                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | f72f7eb5553ea6007e01942c9edc232628ce02fc (in the history of the built commit) |
+| Event commit | d8deafe632303d7a6019d79190fdc502008ea26f (in the history of the built commit) |
 
 ## Tools
 
@@ -2597,13 +2639,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.39, the same as the documented version.
+Latest release: 0.1.40, newer than the documented version (0.1.39).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 372733794953a62e098e972daf4fb563e2a7eff4
+git checkout d8deafe632303d7a6019d79190fdc502008ea26f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

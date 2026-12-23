@@ -9,6 +9,7 @@ hubcap.util
    .. autosummary::
    
       absolutize_urls
+      branch_and_path_candidates
       cached_github_object
       create_markdown_from_discussion_jdict
       create_markdown_from_jdict
@@ -34,6 +35,7 @@ hubcap.util
       is_url_components
       is_within
       parse_github_url
+      remote_branches
       replace_relative_urls
       split_repo_reference
       transform_github_url
