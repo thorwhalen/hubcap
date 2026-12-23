@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 9.886245965957642,
-  "commit_message": "Merge 56a175949411c4968b2e62125cde227a2011fe79 into 065558912b96840d2a7d6b3dc1bd0a62e8f8acbe",
-  "commit_sha": "6eae7d2404db02c3ac37e233fecffd5722a30842",
+  "collection_duration_seconds": 6.41759181022644,
+  "commit_message": "fix: names that become local paths are plain names in their folder (#27)\n\n* fix: names that become local paths are plain names in their folder\n\nnotebook_to_markdown writes only plain file names inside its output folder, checks them all before writing a file, takes its templates from nbconvert only and treats converted text as text. A project is found by its folder name right under a root, and every snapshot target is a repository name.\n\n* fix: count names that differ only by case before they become paths",
+  "commit_sha": "0ab09341c055c5eff1539191b81742af1f1679bf",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -43,15 +43,15 @@
       "total_loc": 0
     },
     "workflow_status": {
-      "last_run_status": "failure",
-      "last_success_timestamp": "2026-12-23T01:51:49Z",
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T03:03:47Z",
       "recent_failure_count": 2,
-      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51231951369",
+      "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51233833477",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T03:02:16.311001Z",
+  "timestamp": "2026-12-23T03:04:04.758443Z",
   "workflow_status": {}
 }
