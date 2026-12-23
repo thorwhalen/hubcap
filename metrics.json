@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 6.363008975982666,
-  "commit_message": "fix: count names that differ only by case before they become paths",
-  "commit_sha": "56a175949411c4968b2e62125cde227a2011fe79",
+  "collection_duration_seconds": 6.342966318130493,
+  "commit_message": "Merge 56a175949411c4968b2e62125cde227a2011fe79 into 065558912b96840d2a7d6b3dc1bd0a62e8f8acbe",
+  "commit_sha": "6eae7d2404db02c3ac37e233fecffd5722a30842",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T03:02:05.999995Z",
+  "timestamp": "2026-12-23T03:02:13.363595Z",
   "workflow_status": {}
 }
