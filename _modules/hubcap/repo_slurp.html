@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -709,7 +709,6 @@ window.runMermaid = runMermaid;</script>
 <span class="c1">#  take care of caching what it clones (or in the case of discussions, downloads)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span><span class="p">,</span> <span class="n">Literal</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
@@ -717,6 +716,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">ensure_github_url</span><span class="p">,</span>
     <span class="n">git_clone</span><span class="p">,</span>
     <span class="n">git_wiki_clone</span><span class="p">,</span>
+    <span class="n">is_within</span><span class="p">,</span>
 <span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RepoReader</span><span class="p">,</span> <span class="n">ResourceNotFound</span><span class="p">,</span> <span class="n">NotSet</span>
 
@@ -994,11 +994,6 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span> <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="s2">".git"</span><span class="p">))</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_is_within</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">DirPathString</span><span class="p">,</span> <span class="n">folder</span><span class="p">:</span> <span class="n">DirPathString</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Whether path is folder or something in it, once links are followed."""</span>
-    <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">is_relative_to</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span>
-
-
 <div class="viewcode-block" id="ensure_repo_folder">
 <a class="viewcode-back" href="../../_autosummary/hubcap.repo_slurp.html#hubcap.repo_slurp.ensure_repo_folder">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">ensure_repo_folder</span><span class="p">(</span>
@@ -1039,7 +1034,7 @@ window.runMermaid = runMermaid;</script>
             <span class="c1"># If a path was specified, return the subfolder</span>
             <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
                 <span class="n">subfolder</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">local_folder</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">subfolder</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_is_within</span><span class="p">(</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">subfolder</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_within</span><span class="p">(</span>
                     <span class="n">subfolder</span><span class="p">,</span> <span class="n">local_folder</span>
                 <span class="p">):</span>
                     <span class="k">raise</span> <span class="n">ResourceNotFound</span><span class="p">(</span>

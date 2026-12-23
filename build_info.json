@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T01:50:55Z",
+  "built_at": "2026-12-23T03:05:02Z",
   "package": {
     "name": "hubcap",
-    "version": "0.1.33",
+    "version": "0.1.34",
     "display_name": "hubcap",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "80a1107195baae7d3a846607930d04f85fc27519",
-    "short_commit": "80a1107",
+    "commit": "0ab09341c055c5eff1539191b81742af1f1679bf",
+    "short_commit": "0ab0934",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hubcap",
-    "commit_url": "https://github.com/thorwhalen/hubcap/commit/80a1107195baae7d3a846607930d04f85fc27519",
+    "commit_url": "https://github.com/thorwhalen/hubcap/commit/0ab09341c055c5eff1539191b81742af1f1679bf",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hubcap",
-    "sha": "80a1107195baae7d3a846607930d04f85fc27519",
+    "sha": "0ab09341c055c5eff1539191b81742af1f1679bf",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51221913832",
-    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51221913832",
+    "run_id": "51233825235",
+    "run_url": "https://github.com/thorwhalen/hubcap/actions/runs/51233825235",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 9,
-    "objects_documented": 103
+    "objects_documented": 105
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.34",
+    "latest": "0.1.35",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout 80a1107195baae7d3a846607930d04f85fc27519\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hubcap && cd hubcap\ngit checkout 0ab09341c055c5eff1539191b81742af1f1679bf\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.33) is behind the latest release on PyPI (0.1.34): `pip install hubcap` gives newer code than these docs describe."
+      "The documented version (0.1.34) is behind the latest release on PyPI (0.1.35): `pip install hubcap` gives newer code than these docs describe."
     ]
   }
 }

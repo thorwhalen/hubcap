@@ -4,8 +4,9 @@ Utils for hubcap.
 
 ### Functions
 
-| [`cached_github_object`](#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                |
+| [`absolutize_urls`](#hubcap.util.absolutize_urls)(markdown, root_url, \*[, ...])    | Make the relative URLs of a markdown text absolute; the text is never a path.        |
 |----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`cached_github_object`](#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                |
 | [`create_markdown_from_discussion_jdict`](#hubcap.util.create_markdown_from_discussion_jdict)(jdict)      | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
 | [`create_markdown_from_jdict`](#hubcap.util.create_markdown_from_jdict)(jdict)                 | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
 | `defaulted_itemgetter`(d, k, default)                                                              |                                                                                      |
@@ -28,6 +29,7 @@ Utils for hubcap.
 | `github_repo_object`(repo_stub, \*[, token])                                                       |                                                                                      |
 | `github_token`([token])                                                                            |                                                                                      |
 | `is_url_components`(d)                                                                             |                                                                                      |
+| [`is_within`](#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                  |
 | [`parse_github_url`](#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                      |
 | [`replace_relative_urls`](#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url. |
 | [`transform_github_url`](#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.              |
@@ -98,6 +100,18 @@ True
 
 For example, `path_get.raise_on_error`,
 `path_get.return_none_on_error`, and `path_get.return_empty_tuple_on_error`.
+
+### hubcap.util.absolutize_urls(markdown, root_url, `*`, relative_url_pattern='(!?\\\\[.\*?\\\\]\\\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]\*)(\\\\))|(<img\\\\s+[^>]\*src=")((?!http[s]?://|ftp://|mailto:|#|/)[^"]\*)(")')
+
+Make the relative URLs of a markdown text absolute; the text is never a path.
+
+```pycon
+>>> absolutize_urls('![](a/b.png) [c](https://x.com)', 'http://mysite.com/docs')
+'![](http://mysite.com/docs/a/b.png) [c](https://x.com)'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### hubcap.util.cached_github_object()
 
@@ -466,6 +480,18 @@ b'"2021-01-15T22:34:10+00:00"'
 >>> github_json_serializer({'created_at': dt, 'name': 'test'})
 b'{"created_at": "2021-01-15T22:34:10+00:00", "name": "test"}'
 ```
+
+### hubcap.util.is_within(path, folder)
+
+Whether path is folder or something in it, once links are followed.
+
+```pycon
+>>> is_within('docs/images/a.png', 'docs'), is_within('docs/../a.png', 'docs')
+(True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
 ### hubcap.util.parse_github_url(url, `*`, include_url_type=True)
 

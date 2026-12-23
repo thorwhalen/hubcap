@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -726,6 +726,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">MutableMapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Protocol</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">ensure_full_name</span>
+
 <span class="n">KINDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"issues"</span><span class="p">,</span> <span class="s2">"pulls"</span><span class="p">,</span> <span class="s2">"discussions"</span><span class="p">)</span>
 <span class="n">INDEX_KEY</span> <span class="o">=</span> <span class="s2">"index.jsonl"</span>
 <span class="n">RAW_KEY</span> <span class="o">=</span> <span class="s2">"raw.jsonl"</span>
@@ -1014,7 +1016,8 @@ window.runMermaid = runMermaid;</script>
 
     <span class="n">repos</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">target</span> <span class="ow">in</span> <span class="n">targets</span><span class="p">:</span>
-        <span class="n">repos</span> <span class="o">+=</span> <span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">target</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">repos</span><span class="p">(</span><span class="n">target</span><span class="p">))</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">target</span><span class="p">]</span> <span class="k">if</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">target</span> <span class="k">else</span> <span class="n">client</span><span class="o">.</span><span class="n">repos</span><span class="p">(</span><span class="n">target</span><span class="p">)</span>
+        <span class="n">repos</span> <span class="o">+=</span> <span class="nb">map</span><span class="p">(</span><span class="n">ensure_full_name</span><span class="p">,</span> <span class="n">names</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">repo</span> <span class="ow">in</span> <span class="n">repos</span><span class="p">:</span>
         <span class="n">repo_marks</span> <span class="o">=</span> <span class="n">marks</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="p">{})</span>

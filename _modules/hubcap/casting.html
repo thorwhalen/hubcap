@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -902,8 +902,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        project_name: Simple project name (folder name)</span>
 
 <span class="sd">    Returns:</span>
-<span class="sd">        Absolute path to project folder if found, None otherwise</span>
+<span class="sd">        Absolute path to project folder if found, None otherwise. Only a folder right</span>
+<span class="sd">        under a root is a project: a path, ``.`` or ``..`` finds nothing.</span>
 <span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">project_name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"."</span><span class="p">,</span> <span class="s2">".."</span><span class="p">)</span> <span class="ow">or</span> <span class="n">project_name</span> <span class="o">!=</span> <span class="n">Path</span><span class="p">(</span><span class="n">project_name</span><span class="p">)</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
     <span class="n">cached</span> <span class="o">=</span> <span class="n">_project_folder_cache</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">project_name</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">cached</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">_is_project_folder</span><span class="p">(</span><span class="n">cached</span><span class="p">):</span>

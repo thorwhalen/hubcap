@@ -1,4 +1,4 @@
-> built 2026-12-23 01:50 UTC from 80a1107 (master) · hubcap 0.1.33. Details: build_info.json
+> built 2026-12-23 03:05 UTC from 0ab0934 (master) · hubcap 0.1.34. Details: build_info.json
 
 # index.html.md
 
@@ -1808,6 +1808,11 @@ Convert a Jupyter notebook to Markdown and optionally post-process the output.
   * **notebook_path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path to the Jupyter notebook.
   * **output_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Directory where the Markdown file will be written.
     If None, the Markdown is returned as a string.
+    The notebook’s images and attachments go in it too,
+    and no file is written unless each of their names
+    is a plain file name. Existing files of the same
+    names are replaced, whatever their type, so give
+    a folder of its own; symbolic links are refused.
   * **repo_root_url** ([`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Root URL for replacing relative paths in the Markdown.
   * **image_relative_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The (relative) directory where the images should be saved.
 * **Returns:**
@@ -1885,8 +1890,9 @@ Utils for hubcap.
 
 ### Functions
 
-| [`cached_github_object`](_autosummary/hubcap.util.html.md#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                |
+| [`absolutize_urls`](_autosummary/hubcap.util.html.md#hubcap.util.absolutize_urls)(markdown, root_url, \*[, ...])    | Make the relative URLs of a markdown text absolute; the text is never a path.        |
 |----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`cached_github_object`](_autosummary/hubcap.util.html.md#hubcap.util.cached_github_object)()                            | Returns a cached authenticated GitHub client using the default token.                |
 | [`create_markdown_from_discussion_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_discussion_jdict)(jdict)      | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
 | [`create_markdown_from_jdict`](_autosummary/hubcap.util.html.md#hubcap.util.create_markdown_from_jdict)(jdict)                 | Creates a markdown representation of a discussion or issue (metadata json-dict).     |
 | `defaulted_itemgetter`(d, k, default)                                                              |                                                                                      |
@@ -1909,6 +1915,7 @@ Utils for hubcap.
 | `github_repo_object`(repo_stub, \*[, token])                                                       |                                                                                      |
 | `github_token`([token])                                                                            |                                                                                      |
 | `is_url_components`(d)                                                                             |                                                                                      |
+| [`is_within`](_autosummary/hubcap.util.html.md#hubcap.util.is_within)(path, folder)                           | Whether path is folder or something in it, once links are followed.                  |
 | [`parse_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.parse_github_url)(url, \*[, include_url_type])     | Parses a GitHub URL and returns a dictionary of its components.                      |
 | [`replace_relative_urls`](_autosummary/hubcap.util.html.md#hubcap.util.replace_relative_urls)(markdown_str, root_url, \*) | Replace relative URLs in a markdown string with absolute URLs based on the root_url. |
 | [`transform_github_url`](_autosummary/hubcap.util.html.md#hubcap.util.transform_github_url)(url[, target_url_type])      | Transforms a GitHub URL to another type, updating components as needed.              |
@@ -1979,6 +1986,18 @@ True
 
 For example, `path_get.raise_on_error`,
 `path_get.return_none_on_error`, and `path_get.return_empty_tuple_on_error`.
+
+### hubcap.util.absolutize_urls(markdown, root_url, `*`, relative_url_pattern='(!?\\\\[.\*?\\\\]\\\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]\*)(\\\\))|(<img\\\\s+[^>]\*src=")((?!http[s]?://|ftp://|mailto:|#|/)[^"]\*)(")')
+
+Make the relative URLs of a markdown text absolute; the text is never a path.
+
+```pycon
+>>> absolutize_urls('![](a/b.png) [c](https://x.com)', 'http://mysite.com/docs')
+'![](http://mysite.com/docs/a/b.png) [c](https://x.com)'
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### hubcap.util.cached_github_object()
 
@@ -2348,6 +2367,18 @@ b'"2021-01-15T22:34:10+00:00"'
 b'{"created_at": "2021-01-15T22:34:10+00:00", "name": "test"}'
 ```
 
+### hubcap.util.is_within(path, folder)
+
+Whether path is folder or something in it, once links are followed.
+
+```pycon
+>>> is_within('docs/images/a.png', 'docs'), is_within('docs/../a.png', 'docs')
+(True, False)
+```
+
+* **Return type:**
+  [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
+
 ### hubcap.util.parse_github_url(url, `*`, include_url_type=True)
 
 Parses a GitHub URL and returns a dictionary of its components.
@@ -2462,18 +2493,18 @@ Transforms a GitHub URL to another type, updating components as needed.
 
 # About this build
 
-This documentation was built on **2026-12-23 01:50 UTC** from commit 80a1107 on branch master, for **hubcap 0.1.33** (from pyproject.toml).
+This documentation was built on **2026-12-23 03:05 UTC** from commit 0ab0934 on branch master, for **hubcap 0.1.34** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.33) is behind the latest release on PyPI (0.1.34): `pip install hubcap` gives newer code than these docs describe.
+- The documented version (0.1.34) is behind the latest release on PyPI (0.1.35): `pip install hubcap` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 80a1107195baae7d3a846607930d04f85fc27519 |
+| Commit              | 0ab09341c055c5eff1539191b81742af1f1679bf |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -2484,9 +2515,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51221913832                                                                   |
+| Run          | 51233825235                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 80a1107195baae7d3a846607930d04f85fc27519 (in the history of the built commit) |
+| Event commit | 0ab09341c055c5eff1539191b81742af1f1679bf (in the history of the built commit) |
 
 ## Tools
 
@@ -2511,13 +2542,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.34, newer than the documented version (0.1.33).
+Latest release: 0.1.35, newer than the documented version (0.1.34).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 80a1107195baae7d3a846607930d04f85fc27519
+git checkout 0ab09341c055c5eff1539191b81742af1f1679bf
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

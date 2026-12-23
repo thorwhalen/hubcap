@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -384,74 +384,80 @@
 <p class="rubric">Functions</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.cached_github_object" title="hubcap.util.cached_github_object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cached_github_object</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.absolutize_urls" title="hubcap.util.absolutize_urls"><code class="xref py py-obj docutils literal notranslate"><span class="pre">absolutize_urls</span></code></a>(markdown, root_url, *[, ...])</p></td>
+<td><p>Make the relative URLs of a markdown text absolute; the text is never a path.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.cached_github_object" title="hubcap.util.cached_github_object"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cached_github_object</span></code></a>()</p></td>
 <td><p>Returns a cached authenticated GitHub client using the default token.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.create_markdown_from_discussion_jdict" title="hubcap.util.create_markdown_from_discussion_jdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_markdown_from_discussion_jdict</span></code></a>(jdict)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.create_markdown_from_discussion_jdict" title="hubcap.util.create_markdown_from_discussion_jdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_markdown_from_discussion_jdict</span></code></a>(jdict)</p></td>
 <td><p>Creates a markdown representation of a discussion or issue (metadata json-dict).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.create_markdown_from_jdict" title="hubcap.util.create_markdown_from_jdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_markdown_from_jdict</span></code></a>(jdict)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.create_markdown_from_jdict" title="hubcap.util.create_markdown_from_jdict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_markdown_from_jdict</span></code></a>(jdict)</p></td>
 <td><p>Creates a markdown representation of a discussion or issue (metadata json-dict).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">defaulted_itemgetter</span></code>(d, k, default)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">defaulted_itemgetter</span></code>(d, k, default)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.ensure_folder_to_clone_into" title="hubcap.util.ensure_folder_to_clone_into"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_folder_to_clone_into</span></code></a>([...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.ensure_folder_to_clone_into" title="hubcap.util.ensure_folder_to_clone_into"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_folder_to_clone_into</span></code></a>([...])</p></td>
 <td><p>Return a folder to clone into.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.ensure_full_name" title="hubcap.util.ensure_full_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_full_name</span></code></a>(repo)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.ensure_full_name" title="hubcap.util.ensure_full_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_full_name</span></code></a>(repo)</p></td>
 <td><p>Ensure we have a full name (user/repo string)</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.ensure_github_url" title="hubcap.util.ensure_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_github_url</span></code></a>(user_repo_str[, prefix])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.ensure_github_url" title="hubcap.util.ensure_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_github_url</span></code></a>(user_repo_str[, prefix])</p></td>
 <td><p>Ensure a string to a github url</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_no_slash_suffix</span></code>(s)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_no_slash_suffix</span></code>(s)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.ensure_repo_obj" title="hubcap.util.ensure_repo_obj"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_repo_obj</span></code></a>(repo)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.ensure_repo_obj" title="hubcap.util.ensure_repo_obj"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_repo_obj</span></code></a>(repo)</p></td>
 <td><p>Ensure a Repository object.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_slash_suffix</span></code>(s)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_slash_suffix</span></code>(s)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.ensure_url_suffix" title="hubcap.util.ensure_url_suffix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_url_suffix</span></code></a>(url)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.ensure_url_suffix" title="hubcap.util.ensure_url_suffix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_url_suffix</span></code></a>(url)</p></td>
 <td><p>Ensure a url suffix, that is, get rid of the (...)github.com prefix.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.generate_github_url" title="hubcap.util.generate_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_github_url</span></code></a>(components[, url_type, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.generate_github_url" title="hubcap.util.generate_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_github_url</span></code></a>(components[, url_type, ...])</p></td>
 <td><p>Generates a GitHub URL from the provided components dictionary.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.get_repository_info" title="hubcap.util.get_repository_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repository_info</span></code></a>(repo[, repo_info, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.get_repository_info" title="hubcap.util.get_repository_info"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_repository_info</span></code></a>(repo[, repo_info, ...])</p></td>
 <td><p>Get info about a repository.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.git" title="hubcap.util.git"><code class="xref py py-obj docutils literal notranslate"><span class="pre">git</span></code></a>([command, work_tree, git_dir, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.git" title="hubcap.util.git"><code class="xref py py-obj docutils literal notranslate"><span class="pre">git</span></code></a>([command, work_tree, git_dir, ...])</p></td>
 <td><p>Launch git commands.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.git_clone" title="hubcap.util.git_clone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">git_clone</span></code></a>(repo[, clone_to_folder, branch])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.git_clone" title="hubcap.util.git_clone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">git_clone</span></code></a>(repo[, clone_to_folder, branch])</p></td>
 <td><p>Clone a GitHub repository, optionally specifying a branch.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">git_wiki_clone</span></code>(repo[, clone_to_folder, ...])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">git_wiki_clone</span></code>(repo[, clone_to_folder, ...])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.github_file_contents" title="hubcap.util.github_file_contents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_file_contents</span></code></a>(file_url, *[, egress])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.github_file_contents" title="hubcap.util.github_file_contents"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_file_contents</span></code></a>(file_url, *[, egress])</p></td>
 <td><p>Fetches the contents of a file from a GitHub repository.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.github_json_deserializer" title="hubcap.util.github_json_deserializer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_json_deserializer</span></code></a>(data)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.github_json_deserializer" title="hubcap.util.github_json_deserializer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_json_deserializer</span></code></a>(data)</p></td>
 <td><p>Decode JSON bytes back to Python objects.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.github_json_serializer" title="hubcap.util.github_json_serializer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_json_serializer</span></code></a>(obj)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.github_json_serializer" title="hubcap.util.github_json_serializer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_json_serializer</span></code></a>(obj)</p></td>
 <td><p>Prepare objects for JSON serialization, handling GitHub API objects and datetime.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_object</span></code>([token])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_object</span></code>([token])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_repo_object</span></code>(repo_stub, *[, token])</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_repo_object</span></code>(repo_stub, *[, token])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_token</span></code>([token])</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">github_token</span></code>([token])</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_url_components</span></code>(d)</p></td>
+<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_url_components</span></code>(d)</p></td>
 <td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hubcap.util.is_within" title="hubcap.util.is_within"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_within</span></code></a>(path, folder)</p></td>
+<td><p>Whether path is folder or something in it, once links are followed.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#hubcap.util.parse_github_url" title="hubcap.util.parse_github_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_github_url</span></code></a>(url, *[, include_url_type])</p></td>
 <td><p>Parses a GitHub URL and returns a dictionary of its components.</p></td>
@@ -541,6 +547,21 @@ as <code class="docutils literal notranslate"><span class="pre">dict.get</span><
 <code class="docutils literal notranslate"><span class="pre">path_get.return_none_on_error</span></code>, and <code class="docutils literal notranslate"><span class="pre">path_get.return_empty_tuple_on_error</span></code>.</p>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="hubcap.util.absolutize_urls">
+<span class="sig-prename descclassname"><span class="pre">hubcap.util.</span></span><span class="sig-name descname"><span class="pre">absolutize_urls</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">markdown</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">root_url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">relative_url_pattern</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'(!?\\[.*?\\]\\()((?!http[s]?://|ftp://|mailto:|#|/)[^)]*)(\\))|(&lt;img\\s+[^&gt;]*src=&quot;)((?!http[s]?://|ftp://|mailto:|#|/)[^&quot;]*)(&quot;)'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/util.html#absolutize_urls"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.util.absolutize_urls" title="Link to this definition">#</a></dt>
+<dd><p>Make the relative URLs of a markdown text absolute; the text is never a path.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">absolutize_urls</span><span class="p">(</span><span class="s1">'![](a/b.png) [c](https://x.com)'</span><span class="p">,</span> <span class="s1">'http://mysite.com/docs'</span><span class="p">)</span>
+<span class="go">'![](http://mysite.com/docs/a/b.png) [c](https://x.com)'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py function">
@@ -947,6 +968,21 @@ converting them to JSON-serializable types, then encoding to JSON bytes.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hubcap.util.is_within">
+<span class="sig-prename descclassname"><span class="pre">hubcap.util.</span></span><span class="sig-name descname"><span class="pre">is_within</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/util.html#is_within"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.util.is_within" title="Link to this definition">#</a></dt>
+<dd><p>Whether path is folder or something in it, once links are followed.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">is_within</span><span class="p">(</span><span class="s1">'docs/images/a.png'</span><span class="p">,</span> <span class="s1">'docs'</span><span class="p">),</span> <span class="n">is_within</span><span class="p">(</span><span class="s1">'docs/../a.png'</span><span class="p">,</span> <span class="s1">'docs'</span><span class="p">)</span>
+<span class="go">(True, False)</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hubcap.util.parse_github_url">
 <span class="sig-prename descclassname"><span class="pre">hubcap.util.</span></span><span class="sig-name descname"><span class="pre">parse_github_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_url_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hubcap/util.html#parse_github_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hubcap.util.parse_github_url" title="Link to this definition">#</a></dt>
 <dd><p>Parses a GitHub URL and returns a dictionary of its components.</p>
@@ -1112,6 +1148,7 @@ See [issue]()</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.Discussions.get_value"><code class="docutils literal notranslate"><span class="pre">Discussions.get_value()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.absolutize_urls"><code class="docutils literal notranslate"><span class="pre">absolutize_urls()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.cached_github_object"><code class="docutils literal notranslate"><span class="pre">cached_github_object()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.create_markdown_from_discussion_jdict"><code class="docutils literal notranslate"><span class="pre">create_markdown_from_discussion_jdict()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.create_markdown_from_jdict"><code class="docutils literal notranslate"><span class="pre">create_markdown_from_jdict()</span></code></a></li>
@@ -1127,6 +1164,7 @@ See [issue]()</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.github_file_contents"><code class="docutils literal notranslate"><span class="pre">github_file_contents()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.github_json_deserializer"><code class="docutils literal notranslate"><span class="pre">github_json_deserializer()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.github_json_serializer"><code class="docutils literal notranslate"><span class="pre">github_json_serializer()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.is_within"><code class="docutils literal notranslate"><span class="pre">is_within()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.parse_github_url"><code class="docutils literal notranslate"><span class="pre">parse_github_url()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.replace_relative_urls"><code class="docutils literal notranslate"><span class="pre">replace_relative_urls()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hubcap.util.transform_github_url"><code class="docutils literal notranslate"><span class="pre">transform_github_url()</span></code></a></li>

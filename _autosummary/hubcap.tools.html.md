@@ -176,6 +176,11 @@ Convert a Jupyter notebook to Markdown and optionally post-process the output.
   * **notebook_path** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Path to the Jupyter notebook.
   * **output_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Directory where the Markdown file will be written.
     If None, the Markdown is returned as a string.
+    The notebook’s images and attachments go in it too,
+    and no file is written unless each of their names
+    is a plain file name. Existing files of the same
+    names are replaced, whatever their type, so give
+    a folder of its own; symbolic links are refused.
   * **repo_root_url** ([`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict) | [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Root URL for replacing relative paths in the Markdown.
   * **image_relative_dir** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The (relative) directory where the images should be saved.
 * **Returns:**

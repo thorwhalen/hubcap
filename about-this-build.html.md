@@ -1,17 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 01:50 UTC** from commit 80a1107 on branch master, for **hubcap 0.1.33** (from pyproject.toml).
+This documentation was built on **2026-12-23 03:05 UTC** from commit 0ab0934 on branch master, for **hubcap 0.1.34** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.33) is behind the latest release on PyPI (0.1.34): `pip install hubcap` gives newer code than these docs describe.
+- The documented version (0.1.34) is behind the latest release on PyPI (0.1.35): `pip install hubcap` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 80a1107195baae7d3a846607930d04f85fc27519 |
+| Commit              | 0ab09341c055c5eff1539191b81742af1f1679bf |
 | Branch              | master                                   |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hubcap                                                             |
-| Run          | 51221913832                                                                   |
+| Run          | 51233825235                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 80a1107195baae7d3a846607930d04f85fc27519 (in the history of the built commit) |
+| Event commit | 0ab09341c055c5eff1539191b81742af1f1679bf (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.34, newer than the documented version (0.1.33).
+Latest release: 0.1.35, newer than the documented version (0.1.34).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hubcap && cd hubcap
-git checkout 80a1107195baae7d3a846607930d04f85fc27519
+git checkout 0ab09341c055c5eff1539191b81742af1f1679bf
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

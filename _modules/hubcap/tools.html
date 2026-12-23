@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=449df4d2"></script>
+    <script src="../../_static/documentation_options.js?v=8f14641f"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.1.33" />
+  <meta name="docsearch:version" content="0.1.34" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -813,7 +813,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">replace_relative_urls</span><span class="p">,</span> <span class="n">generate_github_url</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hubcap.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">absolutize_urls</span><span class="p">,</span> <span class="n">generate_github_url</span><span class="p">,</span> <span class="n">is_within</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_raw_url</span><span class="p">(</span><span class="n">org</span><span class="p">,</span> <span class="n">repo</span><span class="p">,</span> <span class="n">branch</span><span class="o">=</span><span class="s2">"main"</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s2">""</span><span class="p">):</span>
@@ -856,6 +856,38 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">repo_root_url</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_plain_path_in</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The path of the file ``name`` right in ``folder``; any other name is refused.</span>
+
+<span class="sd">    Refused too: a hidden name, and one that is already a folder or a symbolic link.</span>
+<span class="sd">    """</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">folder</span> <span class="o">/</span> <span class="n">name</span>
+    <span class="n">is_plain</span> <span class="o">=</span> <span class="n">name</span> <span class="o">==</span> <span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"."</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="n">is_plain</span> <span class="ow">and</span> <span class="n">is_within</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">folder</span><span class="p">))</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">()</span> <span class="ow">or</span> <span class="n">path</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The notebook names a file </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: only plain names inside "</span>
+            <span class="s2">"the output folder are written"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_ensure_no_link_to</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">relative_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The path of ``relative_dir`` in ``folder``, refused if a part of it is a link.</span>
+
+<span class="sd">    A directory the caller places elsewhere, with ``..`` or an absolute path, is theirs.</span>
+<span class="sd">    """</span>
+    <span class="n">relative</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">relative_dir</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">folder</span>
+    <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">relative</span><span class="o">.</span><span class="n">parts</span><span class="p">:</span>
+        <span class="n">path</span> <span class="o">=</span> <span class="n">path</span> <span class="o">/</span> <span class="n">part</span>
+        <span class="n">is_ours</span> <span class="o">=</span> <span class="ow">not</span> <span class="n">relative</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">()</span> <span class="ow">and</span> <span class="s2">".."</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">relative</span><span class="o">.</span><span class="n">parts</span>
+        <span class="k">if</span> <span class="n">is_ours</span> <span class="ow">and</span> <span class="n">path</span><span class="o">.</span><span class="n">is_symlink</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="si">!r}</span><span class="s2"> is a symbolic link: nothing is written there"</span>
+            <span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span>
+
+
 <span class="c1"># TODO: There's a same name function in hubcap.repo_slurp, as well as in contaix.markdwon and dn.src -- consolidate!!</span>
 <div class="viewcode-block" id="notebook_to_markdown">
 <a class="viewcode-back" href="../../_autosummary/hubcap.tools.html#hubcap.tools.notebook_to_markdown">[docs]</a>
@@ -873,6 +905,11 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        notebook_path (str): Path to the Jupyter notebook.</span>
 <span class="sd">        output_dir (str, optional): Directory where the Markdown file will be written.</span>
 <span class="sd">                                    If None, the Markdown is returned as a string.</span>
+<span class="sd">                                    The notebook's images and attachments go in it too,</span>
+<span class="sd">                                    and no file is written unless each of their names</span>
+<span class="sd">                                    is a plain file name. Existing files of the same</span>
+<span class="sd">                                    names are replaced, whatever their type, so give</span>
+<span class="sd">                                    a folder of its own; symbolic links are refused.</span>
 <span class="sd">        repo_root_url (str, optional): Root URL for replacing relative paths in the Markdown.</span>
 <span class="sd">        image_relative_dir (str, optional): The (relative) directory where the images should be saved.</span>
 
@@ -905,7 +942,8 @@ window.runMermaid = runMermaid;</script>
         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Notebook not found: </span><span class="si">{</span><span class="n">notebook_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="c1"># Load and convert the notebook to Markdown</span>
-    <span class="n">markdown_exporter</span> <span class="o">=</span> <span class="n">MarkdownExporter</span><span class="p">()</span>
+    <span class="c1"># Templates come from nbconvert and Jupyter's folders, not from the current folder</span>
+    <span class="n">markdown_exporter</span> <span class="o">=</span> <span class="n">MarkdownExporter</span><span class="p">(</span><span class="n">extra_template_basedirs</span><span class="o">=</span><span class="p">[])</span>
     <span class="n">markdown_exporter</span><span class="o">.</span><span class="n">exclude_input_prompt</span> <span class="o">=</span> <span class="p">(</span>
         <span class="kc">True</span>  <span class="c1"># Optional: exclude input prompts like In[1]:</span>
     <span class="p">)</span>
@@ -913,9 +951,7 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">if</span> <span class="n">repo_root_url</span><span class="p">:</span>
         <span class="n">repo_root_url</span> <span class="o">=</span> <span class="n">_handle_repo_root_url</span><span class="p">(</span><span class="n">repo_root_url</span><span class="p">,</span> <span class="n">image_relative_dir</span><span class="p">)</span>
-        <span class="n">markdown_content</span> <span class="o">=</span> <span class="n">postprocess_markdown_from_notebook</span><span class="p">(</span>
-            <span class="n">markdown_content</span><span class="p">,</span> <span class="n">repo_root_url</span><span class="o">=</span><span class="n">repo_root_url</span>
-        <span class="p">)</span>
+        <span class="n">markdown_content</span> <span class="o">=</span> <span class="n">_clean_notebook_markdown</span><span class="p">(</span><span class="n">markdown_content</span><span class="p">,</span> <span class="n">repo_root_url</span><span class="p">)</span>
 
     <span class="c1"># Save resources (like images) to the output directory if specified</span>
     <span class="k">if</span> <span class="n">output_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
@@ -923,14 +959,21 @@ window.runMermaid = runMermaid;</script>
         <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
         <span class="c1"># Save images to the directory specified in `resources`</span>
-        <span class="n">resource_dir</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="n">image_relative_dir</span>
+        <span class="n">resource_dir</span> <span class="o">=</span> <span class="n">_ensure_no_link_to</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="n">image_relative_dir</span><span class="p">)</span>
         <span class="n">resource_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 
-        <span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">content</span> <span class="ow">in</span> <span class="n">resources</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"outputs"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="p">(</span><span class="n">resource_dir</span> <span class="o">/</span> <span class="n">filename</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+        <span class="n">output_filename</span> <span class="o">=</span> <span class="n">_ensure_plain_path_in</span><span class="p">(</span><span class="n">output_dir</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">notebook_path</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">.md"</span><span class="p">)</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"outputs"</span><span class="p">,</span> <span class="p">{})</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">({</span><span class="n">name</span><span class="o">.</span><span class="n">casefold</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">})</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">outputs</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Two files the notebook names differ only by letter case"</span><span class="p">)</span>
+        <span class="n">contents</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="n">_ensure_plain_path_in</span><span class="p">(</span><span class="n">resource_dir</span><span class="p">,</span> <span class="n">filename</span><span class="p">):</span> <span class="n">content</span>
+            <span class="k">for</span> <span class="n">filename</span><span class="p">,</span> <span class="n">content</span> <span class="ow">in</span> <span class="n">outputs</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="p">}</span>
+        <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">content</span> <span class="ow">in</span> <span class="n">contents</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">path</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
 
         <span class="c1"># Write the Markdown file</span>
-        <span class="n">output_filename</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">notebook_path</span><span class="o">.</span><span class="n">stem</span><span class="si">}</span><span class="s2">.md"</span>
         <span class="n">output_filename</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">markdown_content</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="c1"># If no output directory is specified, images are not saved to disk.</span>
@@ -939,6 +982,13 @@ window.runMermaid = runMermaid;</script>
 
     <span class="k">return</span> <span class="n">markdown_content</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_clean_notebook_markdown</span><span class="p">(</span><span class="n">markdown</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">root_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Make relative URLs absolute and drop what the conversion leaves behind."""</span>
+    <span class="n">markdown</span> <span class="o">=</span> <span class="n">absolutize_urls</span><span class="p">(</span><span class="n">markdown</span><span class="p">,</span> <span class="n">root_url</span><span class="p">)</span>
+    <span class="n">markdown</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"&lt;style scoped&gt;(.*?)&lt;/style&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">markdown</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"```python\s*```"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">markdown</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="postprocess_markdown_from_notebook">
@@ -967,12 +1017,7 @@ window.runMermaid = runMermaid;</script>
             <span class="c1"># If the source is a Markdown file, read its contents</span>
             <span class="n">md_src</span> <span class="o">=</span> <span class="n">file_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">()</span>
 
-    <span class="c1"># Replace relative URLs with absolute raw URLs</span>
-    <span class="n">trg_str</span> <span class="o">=</span> <span class="n">replace_relative_urls</span><span class="p">(</span><span class="n">md_src</span><span class="p">,</span> <span class="n">root_url</span><span class="o">=</span><span class="n">repo_root_url</span><span class="p">)</span>
-
-    <span class="c1"># Remove unwanted artifacts</span>
-    <span class="n">trg_str</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">"&lt;style scoped&gt;(.*?)&lt;/style&gt;"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">trg_str</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
-    <span class="n">trg_str</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"```python\s*```"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">trg_str</span><span class="p">,</span> <span class="n">flags</span><span class="o">=</span><span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
+    <span class="n">trg_str</span> <span class="o">=</span> <span class="n">_clean_notebook_markdown</span><span class="p">(</span><span class="n">md_src</span><span class="p">,</span> <span class="n">repo_root_url</span><span class="p">)</span>
 
     <span class="c1"># Save to the target file if specified</span>
     <span class="k">if</span> <span class="n">md_trg</span><span class="p">:</span>
