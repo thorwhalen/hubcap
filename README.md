@@ -426,7 +426,7 @@ You can customize the cache location with the `HUBCAP_DATA_FOLDER` environment v
 >>> markdown = github_repo_markdown_of.issues('thorwhalen/hubcap')  # doctest: +SKIP
 ```
 
-`repo_text_aggregate` joins the Python and markdown files, the wiki and the discussions; `kinds=` chooses among `files`, `wiki`, `discussions` and `issues` (the open ones). `github_repo_markdown_of` has one function per kind. The repository is `owner/repo`, a GitHub URL (with a branch and a folder if you want: `https://github.com/owner/repo/tree/dev/docs`) or, for files, a local folder.
+`repo_text_aggregate` joins the Python and markdown files, the wiki and the discussions; `kinds=` chooses among `files`, `wiki`, `discussions` and `issues` (the open ones). `github_repo_markdown_of` has one function per kind. The repository is `owner/repo`, a GitHub URL (with a branch and a folder if you want: `github.com/owner/repo/tree/dev/docs`) or, with `kinds='files'`, a local folder.
 
 
 # Recipes

@@ -13,14 +13,17 @@ from typing import Union, Literal, get_args
 from collections.abc import Mapping
 from hubcap.util import (
     ensure_folder_to_clone_into,
-    ensure_full_name,
-    ensure_github_url,
     git_clone,
     git_wiki_clone,
     is_within,
-    parse_github_url,
+    split_repo_reference,
 )
-from hubcap.base import RepoReader, ResourceNotFound, NotSet
+from hubcap.base import (
+    InvalidRepoReference,
+    NotSet,
+    RepoReader,
+    ResourceNotFound,
+)
 
 
 # -------------------------------------------------------------------------------------
@@ -288,31 +291,6 @@ def _is_local_git_repo(repo: str):
     return os.path.isdir(repo) and os.path.isdir(os.path.join(repo, ".git"))
 
 
-def _parse_repo_reference(repo: str) -> dict:
-    """The username, repository and (if any) branch and path that a reference names.
-
-    >>> _parse_repo_reference("thorwhalen/hubcap")
-    {'username': 'thorwhalen', 'repository': 'hubcap'}
-    >>> _parse_repo_reference("https://github.com/thorwhalen/hubcap/tree/dev/docs")
-    {'username': 'thorwhalen', 'repository': 'hubcap', 'branch': 'dev', 'path': 'docs'}
-    """
-    try:
-        return parse_github_url(repo, include_url_type=False)
-    except ValueError:  # not a full URL: 'owner/repo', 'github.com/owner/repo', ...
-        username, repository = ensure_full_name(repo).split("/")
-        return {"username": username, "repository": repository}
-
-
-def _repo_url(repo: str) -> str:
-    """The URL of the repository itself, whatever branch or path the reference names.
-
-    >>> _repo_url("https://github.com/thorwhalen/hubcap/tree/dev/docs")
-    'https://github.com/thorwhalen/hubcap'
-    """
-    parts = _parse_repo_reference(repo)
-    return ensure_github_url(f"{parts['username']}/{parts['repository']}")
-
-
 def ensure_repo_folder(
     repo: str, clone_func=git_clone, local_folder: DirPathString | None = None
 ) -> DirPathString:
@@ -320,7 +298,8 @@ def ensure_repo_folder(
     Either the input repo is already a local "git" folder (which we return as is),
     or a temporary folder to clone the repo into is returned.
 
-    The repo can be ``owner/repo`` or a GitHub URL. A local folder of that name wins.
+    The repo can be ``owner/repo`` or a GitHub URL. A local folder of that name wins; so a
+    relative path of two parts that does not exist is looked for on GitHub.
 
     If the repo is a GitHub URL with a branch and/or path specification,
     (e.g., https://github.com/user/repo/tree/branch/path), the function will:
@@ -331,14 +310,13 @@ def ensure_repo_folder(
         return repo
 
     try:
-        url_parts = _parse_repo_reference(repo)
-        base_repo_url = _repo_url(repo)
+        if os.path.exists(repo):
+            raise ValueError(f"This is a file: {repo}")
+        base_repo_url, branch, path = split_repo_reference(repo)
     except ValueError as e:
-        raise ResourceNotFound(
+        raise InvalidRepoReference(
             f"Neither a local folder nor a GitHub repository: {repo}"
         ) from e
-    branch = url_parts.get("branch")
-    path = url_parts.get("path")
     local_folder = ensure_folder_to_clone_into(local_folder)
 
     try:
@@ -431,7 +409,8 @@ def _discussion_json_to_text(d: dict, header_level=2):
 # TODO: A lot of this mapping (discussions, wikie, repo_files) stuff is remeniscent of
 #       dol.store_aggregate. Maybe we should integrate that here.
 def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
-    discussions = RepoReader(_repo_url(repo))["discussions"]
+    repo_url, *_ = split_repo_reference(repo)
+    discussions = RepoReader(repo_url)["discussions"]
 
     def _gen():
         for key, d in discussions.items():
@@ -442,11 +421,14 @@ def discussions_mapping(repo, discussion_json_to_text=_discussion_json_to_text):
 
 def issues_mapping(repo, issue_json_to_text=_discussion_json_to_text):
     """The open issues of a repository, each with its comments (pull requests left out)."""
-    issues = RepoReader(_repo_url(repo))["issues"]
+    repo_url, *_ = split_repo_reference(repo)
+    issues = RepoReader(repo_url)["issues"]
 
     def _gen():
         for number, issue in issues.items():
-            if issue.pull_request is not None:  # GitHub lists pull requests as issues
+            # GitHub lists pull requests as issues. (Reading issue.pull_request would
+            # cost a request per issue: the list leaves it out where there is none.)
+            if "/pull/" in issue.html_url:
                 continue
             comments = issue.get_comments() if issue.comments else ()
             d = {
@@ -463,9 +445,9 @@ def wiki_mapping(repo, local_repo_folder=None, default=NotSet, suppress_errors=T
         if not os.path.isdir(repo):
             # the wiki is a repository of its own, without the branch or path of a URL
             try:
-                repo = _repo_url(repo)
+                repo, *_ = split_repo_reference(repo)
             except ValueError as e:
-                raise ResourceNotFound(f"Not a GitHub repository: {repo}") from e
+                raise InvalidRepoReference(f"Not a GitHub repository: {repo}") from e
         local_repo_folder = ensure_repo_folder(
             repo, clone_func=partial(git_wiki_clone, suppress_errors=suppress_errors)
         )

@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 import pytest
+from github.Issue import Issue
 
 from hubcap import github_repo_markdown_of, repo_slurp, repo_text_aggregate
 from hubcap.repo_slurp import (
@@ -74,7 +75,8 @@ def test_the_files_mapping_holds_the_text_of_the_files(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "repo", ["o/r", "github.com/o/r", "https://github.com/o/r", "github/r"]
+    "repo",
+    ["o/r", "github.com/o/r", "//github.com/o/r", "https://github.com/o/r", "github/r"],
 )
 def test_files_of_a_repository_reference(clones, repo):
     text = github_repo_markdown_of.files(repo)
@@ -83,8 +85,9 @@ def test_files_of_a_repository_reference(clones, repo):
     assert clones == [("files", f"https://github.com/{owner}/r", None)]
 
 
-def test_the_branch_and_folder_of_a_url_are_kept_for_files(clones):
-    text = github_repo_markdown_of.files("https://github.com/o/r/tree/dev/docs")
+@pytest.mark.parametrize("prefix", ["https://", "http://www.", ""])
+def test_the_branch_and_folder_of_a_url_are_kept_for_files(clones, prefix):
+    text = github_repo_markdown_of.files(f"{prefix}github.com/o/r/tree/dev/docs")
     assert "## a.md\n\non a page\n" in text and "Kites" not in text
     assert clones == [("files", "https://github.com/o/r", "dev")]
 
@@ -96,11 +99,33 @@ def test_wikis(clones, repo):
 
 
 @pytest.mark.parametrize(
-    "repo", ["nowhere", "a/b/c", "https://example.com/o/r", "https://notgithub.com/o/r"]
+    "repo",
+    [
+        "nowhere",
+        "a/b/c",
+        "/abs/r",
+        "//abs/r",
+        "~/r",
+        "-o/r",
+        "https://example.com/o/r",
+        "https://notgithub.com/o/r",
+    ],
 )
 def test_what_names_no_repository_is_refused(clones, repo):
     with pytest.raises(ResourceNotFound):
         ensure_repo_folder(repo)
+    with pytest.raises(ValueError):  # what some of these raised before
+        ensure_repo_folder(repo)
+    assert repo_slurp.wiki_mapping(repo, default={}) == {}
+    assert clones == []
+
+
+def test_a_local_file_is_not_a_repository(clones, tmp_path, monkeypatch):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "a.py").write_text("")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ResourceNotFound):
+        ensure_repo_folder("pkg/a.py")
     assert clones == []
 
 
@@ -108,20 +133,25 @@ def test_what_names_no_repository_is_refused(clones, repo):
 def github_items(monkeypatch):
     """Replace RepoReader by one with an issue, a pull request and a discussion."""
 
-    def issue(title, body, comments=(), pull_request=None):
-        return SimpleNamespace(
-            title=title,
-            body=body,
-            comments=len(comments),
-            pull_request=pull_request,
-            get_comments=lambda: [SimpleNamespace(body=c) for c in comments],
-        )
+    def issue(title, body, comments=(), kind="issues"):
+        # As in GitHub's list, which has no pull_request for an issue. The
+        # requester cannot ask, so reading what the list leaves out fails.
+        listed = {
+            "url": "https://api.github.com/repos/o/r/issues/1",
+            "html_url": f"https://github.com/o/r/{kind}/1",
+            "title": title,
+            "body": body,
+            "comments": len(comments),
+        }
+        issue = Issue(SimpleNamespace(is_not_lazy=False), {}, listed, completed=False)
+        issue.get_comments = lambda: [SimpleNamespace(body=c) for c in comments]
+        return issue
 
     items = {
         "issues": {
             2: issue("Torn", "# Where\n\nThe tail.", ["Mine too", None]),
             3: issue("No text", None),
-            4: issue("A pull request", "diff", pull_request=object()),
+            4: issue("A pull request", "diff", kind="pull"),
         },
         "discussions": {5: {"title": "Wind", "body": "How much?", "comments": []}},
     }

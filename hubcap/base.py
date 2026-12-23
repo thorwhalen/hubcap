@@ -31,6 +31,10 @@ class ResourceNotFound(Exception):
     """Raised when a resource is not found"""
 
 
+class InvalidRepoReference(ResourceNotFound, ValueError):
+    """Raised when a text names neither a local folder nor a GitHub repository"""
+
+
 class RepositoryNotFound(github.UnknownObjectException, ResourceNotFound):
     """Raised when a repository is not found"""
 
